@@ -112,7 +112,7 @@ def _valid_through(job, last_iso):
     if not raw:
         return last_iso + 'T23:59:59'
     match = re.fullmatch(
-        r'(\\d{1,2}):(\\d{2})\\s*(AM|PM)\\s*(IST|UTC|GMT)',
+        r'(\d{1,2}):(\d{2})\s*(AM|PM)\s*(IST|UTC|GMT)',
         str(raw).strip(),
         re.I,
     )
