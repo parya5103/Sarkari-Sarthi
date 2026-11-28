@@ -28,7 +28,8 @@ import json
 import logging
 import os
 import re
-from datetime import datetime
+from urllib.parse import urlparse
+from datetime import date, datetime
 
 from job_schema import parse_date
 from storage import is_valid_job_id
@@ -40,6 +41,7 @@ DETAIL_DIR = 'job'
 SITEMAP_FILE = 'sitemap.xml'
 NOT_SPECIFIED = 'Not specified in official notification'
 MAX_RELATED = 5
+EMPLOYMENT_TYPES = {'FULL_TIME', 'PART_TIME', 'CONTRACTOR', 'TEMPORARY', 'INTERN', 'VOLUNTEER', 'PER_DIEM', 'OTHER'}
 
 # Lifecycle states that must never appear in the sitemap or carry
 # JobPosting rich-result data.
@@ -61,32 +63,62 @@ def detail_url(job_id):
 
 
 def is_indexable_detail_job(job):
-    """Only substantial records backed by an official source enter search.
+    """Conservative detail-page gate aligned with GoGo's central SEO policy."""
+    if str(job.get('status') or '').strip().lower() != 'active':
+        return False
+    if str(job.get('verification_status') or '').strip().lower() != 'official_verified':
+        return False
+    if not str(job.get('job_title') or job.get('title') or '').strip():
+        return False
+    employment_type = str(job.get('employment_type') or '').strip().upper()
+    if employment_type not in EMPLOYMENT_TYPES:
+        return False
+    if job.get('description_complete') is not True:
+        return False
 
-    Secondary-source-only, stale, incomplete and closed records remain
-    accessible to visitors with their trust labels, but are noindex and
-    excluded from the XML sitemap until the required evidence is present.
-    """
-    if not isinstance(job, dict):
-        return False
-    if str(job.get('status') or 'active').lower() in CLOSED_STATUSES:
-        return False
-    if str(job.get('verification_status') or '').lower() != 'official_verified':
-        return False
     description = str(job.get('description') or '').strip()
-    if len(description) < 180:
+    if len(description) < 200:
         return False
+
     dates = job.get('important_dates') or {}
+    last_date = parse_date(dates.get('last_date') or job.get('last_date'))
+    valid_through = parse_date(job.get('valid_through') or job.get('validThrough'))
+    published_date = parse_date(job.get('published_date') or job.get('datePosted'))
+    today = date.today()
+    if not published_date or published_date > today:
+        return False
+    if not last_date or last_date < today:
+        return False
+    if not valid_through or valid_through != last_date:
+        return False
+
+    try:
+        if int(job.get('vacancies') or 0) < 1:
+            return False
+    except (TypeError, ValueError):
+        return False
+    if not str(job.get('organization') or '').strip():
+        return False
+    if not str(job.get('qualification') or job.get('minimum_qualification') or '').strip():
+        return False
+    location = job.get('location') or job.get('district')
+    if not location or not str(location).strip():
+        return False
+
+    for field in ('official_notification_url', 'official_application_url'):
+        parsed = urlparse(str(job.get(field) or '').strip())
+        if parsed.scheme != 'https' or not parsed.netloc:
+            return False
+
     evidence = (
-        job.get('organization'),
-        job.get('vacancies'),
-        job.get('qualification') or job.get('minimum_qualification'),
+        job.get('qualification'),
         job.get('age_limit'),
-        dates.get('last_date') or job.get('last_date'),
-        job.get('official_notification_url'),
-        job.get('official_application_url'),
         job.get('salary') or job.get('pay_scale'),
+        dates.get('last_date'),
+        job.get('application_fee'),
         job.get('selection_process'),
+        job.get('advertisement_no'),
+        job.get('official_notification_url'),
     )
     return sum(bool(value and str(value).strip()) for value in evidence) >= 4
 
@@ -283,8 +315,10 @@ def render_detail_page(job, related):
         rows.append(_info_row('Application Fee', job['application_fee']))
     if job.get('selection_process'):
         rows.append(_info_row('Selection Process', job['selection_process']))
-    if job.get('employment_type'):
-        rows.append(_info_row('Employment Type', job['employment_type']))
+    employment_type = str(job.get('employment_type') or '').strip()
+    if employment_type:
+        employment_label = NOT_SPECIFIED if employment_type.upper() == 'OTHER' else employment_type.replace('_', ' ').title()
+        rows.append(_info_row('Employment Type', employment_label))
     if job.get('age_limit'):
         rows.append(_info_row('Age Limit', job['age_limit']))
     last_date_value = dates.get('last_date') or job.get('last_date') or NOT_SPECIFIED
