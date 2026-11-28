@@ -50,6 +50,8 @@ OFFICIAL_DOMAIN_SUFFIXES = ('.gov.in', '.nic.in')
 OFFICIAL_DOMAIN_ROOTS = ('ibps.in', 'nta.ac.in', 'rbi.org.in', 'sbi.bank.in', 'sbi.co.in', 'bank.sbi')
 
 OPTIONAL_TEXT_FIELDS = (
+    'job_title',
+    'valid_through',
     'organization', 'department', 'recruitment_board', 'location',
     'state', 'district', 'vacancies', 'advertisement_no',
     'qualification', 'minimum_qualification', 'age_limit',
@@ -60,7 +62,7 @@ OPTIONAL_TEXT_FIELDS = (
 )
 
 # Fields a merged-in duplicate candidate may fill when missing.
-MERGEABLE_FIELDS = OPTIONAL_TEXT_FIELDS + ('description',)
+MERGEABLE_FIELDS = OPTIONAL_TEXT_FIELDS + ('description', 'description_complete')
 
 
 def parse_date(value):
@@ -239,6 +241,10 @@ def normalize_job(job, now=None):
     if not dates.get('application_start_date') and normalized.get('application_start_date'):
         dates['application_start_date'] = normalized['application_start_date']
     normalized['important_dates'] = dates
+    if not normalized.get('job_title') and normalized.get('title'):
+        normalized['job_title'] = normalized['title']
+    if not normalized.get('valid_through') and dates.get('last_date'):
+        normalized['valid_through'] = dates['last_date']
 
     for field in OPTIONAL_TEXT_FIELDS:
         if normalized.get(field) in (None, ''):

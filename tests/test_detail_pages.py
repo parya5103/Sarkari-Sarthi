@@ -11,11 +11,21 @@ def sample_job(job_id='en_sample1', **overrides):
     job = {
         'id': job_id,
         'title': 'TGT Computer Science - Sainik School Nagrota',
+        'job_title': 'TGT Computer Science',
         'organization': 'SAINIK SCHOOL NAGROTA',
         'url': 'https://example.gov.in/job/1',
         'source': 'employmentnews.gov.in',
+        'employment_type': 'FULL_TIME',
+        'description_complete': True,
+        'qualification': 'Relevant postgraduate qualification and teaching credential as stated in the official notice.',
+        'vacancies': 1,
+        'age_limit': '18–40 years as on the notified date',
+        'salary': 'As per notified government pay level',
+        'selection_process': 'Written test and interview',
+        'advertisement_no': 'SSN/REC/01/2026',
         'description': 'The recruiting authority has published this teaching vacancy for eligible applicants. Review the official notification for the post requirements, educational qualification, application process, required documents, selection stages and important dates. Applicants should compare every condition with the original notice before submitting an application.',
-        'important_dates': {'last_date': '21-11-2026', 'found_date': '02-11-2026'},
+        'important_dates': {'last_date': '30-11-2026', 'found_date': '02-11-2026'},
+        'valid_through': '30-11-2026',
         'published_date': '02-11-2026',
         'location': {'addressCountry': 'IN', 'addressRegion': 'Himachal Pradesh', 'addressLocality': 'Nagrota'},
         'official_notification_url': 'https://example.gov.in/notice.pdf',
@@ -44,6 +54,23 @@ class TestIndexableDetailPolicy:
     def test_thin_official_record_is_not_indexable(self):
         assert is_indexable_detail_job(sample_job(description='Short notice.')) is False
 
+    def test_missing_job_title_is_not_indexable(self):
+        assert is_indexable_detail_job(sample_job(job_title=None)) is False
+
+    def test_missing_employment_type_is_not_indexable(self):
+        assert is_indexable_detail_job(sample_job(employment_type=None)) is False
+
+    def test_incomplete_description_flag_is_not_indexable(self):
+        assert is_indexable_detail_job(sample_job(description_complete=False)) is False
+
+    def test_valid_through_must_match_last_date(self):
+        assert is_indexable_detail_job(sample_job(valid_through='29-11-2026')) is False
+
+    def test_expired_last_date_is_not_indexable(self):
+        job = sample_job(important_dates={'last_date': '27-11-2026'})
+        job['valid_through'] = '27-11-2026'
+        assert is_indexable_detail_job(job) is False
+
     def test_missing_core_facts_is_not_indexable(self):
         assert is_indexable_detail_job(sample_job(
             organization=None,
@@ -64,7 +91,7 @@ class TestJobPostingJsonld:
         ld = job_posting_jsonld(job, detail_url(job['id']))
         assert ld['@type'] == 'JobPosting'
         assert ld['title'] == job['title']
-        assert ld['validThrough'].startswith('2026-11-21T23:59')
+        assert ld['validThrough'].startswith('2026-11-30T23:59')
         assert ld['hiringOrganization']['name'] == 'SAINIK SCHOOL NAGROTA'
         assert ld['datePosted'] == '2026-11-02'
 
@@ -164,6 +191,11 @@ class TestRenderDetailPage:
         assert '₹19,900–₹63,200 (Pay Level 2, 7th CPC)' in page
         assert 'General ₹500; SC/ST ₹300' in page
         assert 'Written test and skill test' in page
+
+    def test_other_employment_type_is_explained_without_exposing_enum(self):
+        page = render_detail_page(sample_job(employment_type='OTHER'), [])
+        assert 'Not specified in official notification' in page
+        assert '>OTHER<' not in page
 
     def test_cancelled_banner(self):
         page = render_detail_page(sample_job(status='cancelled'), [])
