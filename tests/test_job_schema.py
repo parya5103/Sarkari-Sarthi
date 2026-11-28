@@ -215,10 +215,20 @@ class TestVerificationStatus:
 
 
 class TestNormalizeJob:
+    def test_job_title_and_valid_through_are_backfilled_from_existing_fields(self):
+        job = base_job()
+        job['title'] = 'Lower Division Clerk'
+        job['important_dates'] = {'last_date': '30-11-2026'}
+        job['description_complete'] = True
+        normalized = normalize_job(job)
+        assert normalized['job_title'] == 'Lower Division Clerk'
+        assert normalized['valid_through'] == '30-11-2026'
+        assert normalized['description_complete'] is True
+
     def test_schema_fields_added_without_data_loss(self):
         job = base_job()
         out = normalize_job(job)
-        for field in ('organization', 'department', 'location', 'vacancies',
+        for field in ('job_title', 'valid_through', 'organization', 'department', 'location', 'vacancies',
                       'advertisement_no', 'qualification', 'age_limit',
                       'official_notification_url', 'official_application_url',
                       'published_date', 'last_verified', 'status',
