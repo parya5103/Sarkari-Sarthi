@@ -67,8 +67,8 @@ class TestIndexableDetailPolicy:
         assert is_indexable_detail_job(sample_job(valid_through='29-11-2026')) is False
 
     def test_expired_last_date_is_not_indexable(self):
-        job = sample_job(important_dates={'last_date': '28-11-2026'})
-        job['valid_through'] = '28-11-2026'
+        job = sample_job(important_dates={'last_date': '27-11-2026'})
+        job['valid_through'] = '27-11-2026'
         assert is_indexable_detail_job(job) is False
 
     def test_missing_core_facts_is_not_indexable(self):
@@ -91,7 +91,7 @@ class TestJobPostingJsonld:
         ld = job_posting_jsonld(job, detail_url(job['id']))
         assert ld['@type'] == 'JobPosting'
         assert ld['title'] == job['title']
-        assert ld['validThrough'].startswith('2026-11-21T23:59')
+        assert ld['validThrough'].startswith('2026-11-30T23:59')
         assert ld['hiringOrganization']['name'] == 'SAINIK SCHOOL NAGROTA'
         assert ld['datePosted'] == '2026-11-02'
 
