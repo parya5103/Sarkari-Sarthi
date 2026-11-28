@@ -68,7 +68,7 @@ def is_indexable_detail_job(job):
         return False
     if str(job.get('verification_status') or '').strip().lower() != 'official_verified':
         return False
-    if not str(job.get('job_title') or job.get('title') or '').strip():
+    if not str(job.get('job_title') or '').strip():
         return False
     employment_type = str(job.get('employment_type') or '').strip().upper()
     if employment_type not in EMPLOYMENT_TYPES:
@@ -110,17 +110,7 @@ def is_indexable_detail_job(job):
         if parsed.scheme != 'https' or not parsed.netloc:
             return False
 
-    evidence = (
-        job.get('qualification'),
-        job.get('age_limit'),
-        job.get('salary') or job.get('pay_scale'),
-        dates.get('last_date'),
-        job.get('application_fee'),
-        job.get('selection_process'),
-        job.get('advertisement_no'),
-        job.get('official_notification_url'),
-    )
-    return sum(bool(value and str(value).strip()) for value in evidence) >= 4
+    return True
 
 
 def _esc(value):
