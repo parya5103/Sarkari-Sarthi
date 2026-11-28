@@ -95,6 +95,20 @@ def _esc(value):
     return html.escape(str(value), quote=True)
 
 
+def _location_text(location):
+    if isinstance(location, dict):
+        parts = [
+            location.get('addressLocality'),
+            location.get('addressRegion'),
+        ]
+        country = location.get('addressCountry')
+        if str(country or '').upper() == 'IN':
+            country = 'India'
+        parts.append(country)
+        return ', '.join(str(part).strip() for part in parts if part)
+    return str(location or '').strip()
+
+
 def _iso_date(value):
     parsed = parse_date(value)
     return parsed.strftime('%Y-%m-%d') if parsed else None
@@ -259,8 +273,18 @@ def render_detail_page(job, related):
     rows.append(_info_row('Category', job.get('category') or 'General'))
     if job.get('vacancies'):
         rows.append(_info_row('Vacancies', job['vacancies']))
+    if job.get('location'):
+        rows.append(_info_row('Job Location', _location_text(job['location'])))
     if job.get('qualification'):
         rows.append(_info_row('Qualification', job['qualification']))
+    if job.get('salary') or job.get('pay_scale'):
+        rows.append(_info_row('Pay Scale', job.get('salary') or job.get('pay_scale')))
+    if job.get('application_fee'):
+        rows.append(_info_row('Application Fee', job['application_fee']))
+    if job.get('selection_process'):
+        rows.append(_info_row('Selection Process', job['selection_process']))
+    if job.get('employment_type'):
+        rows.append(_info_row('Employment Type', job['employment_type']))
     if job.get('age_limit'):
         rows.append(_info_row('Age Limit', job['age_limit']))
     last_date_value = dates.get('last_date') or job.get('last_date') or NOT_SPECIFIED
