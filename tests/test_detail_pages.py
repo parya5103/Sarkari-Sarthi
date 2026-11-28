@@ -73,6 +73,14 @@ class TestJobPostingJsonld:
         ld = job_posting_jsonld(job, detail_url(job['id']))
         assert 'validThrough' not in ld
 
+    def test_valid_through_uses_explicit_ist_closing_time(self):
+        job = sample_job(important_dates={
+            'last_date': '21-11-2026',
+            'application_end_time': '5:00 PM IST',
+        })
+        ld = job_posting_jsonld(job, detail_url(job['id']))
+        assert ld['validThrough'] == '2026-11-21T17:00:00+05:30'
+
     def test_no_jobposting_without_verified_organization(self):
         job = sample_job(organization=None)
         assert job_posting_jsonld(job, detail_url(job['id'])) is None
@@ -135,6 +143,27 @@ class TestRenderDetailPage:
         job = sample_job(important_dates={'found_date': '02-11-2026'})
         page = render_detail_page(job, [])
         assert 'Not specified in official notification' in page
+
+    def test_verified_closing_time_is_visible_next_to_last_date(self):
+        job = sample_job(important_dates={
+            'last_date': '21-11-2026',
+            'application_end_time': '5:00 PM IST',
+        })
+        page = render_detail_page(job, [])
+        assert '21-11-2026 (5:00 PM IST)' in page
+
+    def test_verified_recruitment_facts_are_rendered(self):
+        job = sample_job(
+            location={'addressLocality': 'Kovalam', 'addressRegion': 'Kerala', 'addressCountry': 'IN'},
+            salary='₹19,900–₹63,200 (Pay Level 2, 7th CPC)',
+            application_fee='General ₹500; SC/ST ₹300',
+            selection_process='Written test and skill test',
+        )
+        page = render_detail_page(job, [])
+        assert 'Kovalam, Kerala, India' in page
+        assert '₹19,900–₹63,200 (Pay Level 2, 7th CPC)' in page
+        assert 'General ₹500; SC/ST ₹300' in page
+        assert 'Written test and skill test' in page
 
     def test_cancelled_banner(self):
         page = render_detail_page(sample_job(status='cancelled'), [])
