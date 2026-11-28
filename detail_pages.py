@@ -100,6 +100,37 @@ def _iso_date(value):
     return parsed.strftime('%Y-%m-%d') if parsed else None
 
 
+def _valid_through(job, last_iso):
+    """Use an explicitly verified application closing time when supplied.
+
+    Date-only deadlines remain date-only in the visible page and use the
+    existing end-of-day fallback. Timezone-aware values are emitted only
+    when the source explicitly identifies IST, UTC or GMT.
+    """
+    dates = job.get('important_dates') or {}
+    raw = dates.get('application_end_time') or job.get('application_end_time')
+    if not raw:
+        return last_iso + 'T23:59:59'
+    match = re.fullmatch(
+        r'(\\d{1,2}):(\\d{2})\\s*(AM|PM)\\s*(IST|UTC|GMT)',
+        str(raw).strip(),
+        re.I,
+    )
+    if not match:
+        return last_iso + 'T23:59:59'
+    hour, minute = int(match.group(1)), int(match.group(2))
+    if not (1 <= hour <= 12 and 0 <= minute <= 59):
+        return last_iso + 'T23:59:59'
+    period = match.group(3).upper()
+    zone = match.group(4).upper()
+    if period == 'AM':
+        hour = 0 if hour == 12 else hour
+    else:
+        hour = 12 if hour == 12 else hour + 12
+    offset = '+05:30' if zone == 'IST' else '+00:00'
+    return f'{last_iso}T{hour:02d}:{minute:02d}:00{offset}'
+
+
 def job_posting_jsonld(job, page_url):
     """Return Google JobPosting markup only when the vacancy is complete.
 
@@ -156,7 +187,7 @@ def job_posting_jsonld(job, page_url):
     dates = job.get('important_dates') or {}
     last_iso = _iso_date(dates.get('last_date') or job.get('last_date'))
     if last_iso:
-        data['validThrough'] = last_iso + 'T23:59:59'
+        data['validThrough'] = _valid_through(job, last_iso)
     # directApply is deliberately opt-in: an external application URL alone
     # does not prove that the posting offers a direct-apply experience.
     if job.get('direct_apply') is True:
@@ -232,7 +263,11 @@ def render_detail_page(job, related):
         rows.append(_info_row('Qualification', job['qualification']))
     if job.get('age_limit'):
         rows.append(_info_row('Age Limit', job['age_limit']))
-    rows.append(_info_row('Last Date', dates.get('last_date') or job.get('last_date') or NOT_SPECIFIED))
+    last_date_value = dates.get('last_date') or job.get('last_date') or NOT_SPECIFIED
+    last_date_time = dates.get('application_end_time') or job.get('application_end_time')
+    if last_date_time and last_date_value != NOT_SPECIFIED:
+        last_date_value = str(last_date_value) + ' (' + str(last_date_time) + ')'
+    rows.append(_info_row('Last Date', last_date_value))
     if dates.get('application_start_date') or job.get('application_start_date'):
         rows.append(_info_row('Application Start Date',
                               dates.get('application_start_date') or job.get('application_start_date')))
