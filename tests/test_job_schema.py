@@ -145,7 +145,11 @@ class TestVerificationStatus:
             'https://opportunities.rbi.org.in/Scripts/Vacancies.aspx',
             'https://sbi.bank.in/en/web/careers/current-openings',
             'https://bank.sbi/careers',
-            'https://www.sbi.co.in/careers'
+            'https://www.sbi.co.in/careers',
+            'https://recruitment.csir.res.in/mts_2026/Advertisement.pdf',
+            'https://www.csir.res.in/en/career-opportunities/recruitment',
+            'https://recruitment.igib.res.in/',
+            'https://www.igib.res.in/TechnicianRecruitment05_2026'
         ]
         for url in urls:
             assert is_official_url(url), url
@@ -155,7 +159,9 @@ class TestVerificationStatus:
             'https://fakeibps.in/',
             'https://nta-ac.in.com/',
             'https://rbi.org.in.attacker.example/',
-            'https://sbi.bank.in.attacker.example/'
+            'https://sbi.bank.in.attacker.example/',
+            'https://csir.res.in.attacker.example/',
+            'https://igib.res.in.attacker.example/'
         ]
         for url in urls:
             assert not is_official_url(url), url
