@@ -47,7 +47,7 @@ DATE_FORMATS = ('%d-%m-%Y', '%d/%m/%Y', '%Y-%m-%d', '%d %b %Y', '%d %B %Y')
 # Indian government domains: data from these sources is official.
 OFFICIAL_DOMAIN_SUFFIXES = ('.gov.in', '.nic.in')
 # Explicitly verified recruiting authorities whose official portals use other TLDs.
-OFFICIAL_DOMAIN_ROOTS = ('ibps.in', 'nta.ac.in', 'rbi.org.in', 'sbi.bank.in', 'sbi.co.in', 'bank.sbi')
+OFFICIAL_DOMAIN_ROOTS = ('ibps.in', 'nta.ac.in', 'rbi.org.in', 'sbi.bank.in', 'sbi.co.in', 'bank.sbi', 'csir.res.in', 'igib.res.in')
 
 OPTIONAL_TEXT_FIELDS = (
     'job_title',
