@@ -7,8 +7,8 @@
     {
       "id": "csir_ra_02_2026",
       "title": "CSIR Recruitment 2026 – 29 Security, Translation, Driver & MTS Posts",
-      "url": "https://www.csir.res.in/en/career-opportunities/recruitment",
-      "source": "csir.res.in",
+      "url": "https://recruitment.csir.res.in/",
+      "source": "recruitment.csir.res.in",
       "description": "The Council of Scientific & Industrial Research (CSIR) invites online applications for 29 direct-recruitment posts under Advertisement R&A/02/2026: Security Officer (1), Security Assistant/Watch & Ward Assistant (3), Junior Hindi Translator (1), Driver (1) and Multi-Tasking Staff (23). Registration opened on 20 November 2026 at 10:00 AM and applications plus fee payment close on 21 December 2026 at 5:00 PM. The advertisement dated 20 November was amended by a corrigendum dated 21 November: the minimum age is 18 and the upper age is post-specific on the closing date—35 years for Security Officer, 28 for Security Assistant, 30 for Junior Hindi Translator, 27 for Driver and 25 for MTS. Qualifications vary by post: MTS requires Matriculation; Driver requires Matriculation, valid LMV/HMV licence, motor-mechanism knowledge and three years of driving experience; Junior Hindi Translator requires the prescribed Master's degree and translation qualification/experience; the security posts require the specified Ex-Servicemen/JCO or equivalent background and security experience. Pay Matrix Levels 1–7 apply by post. The application fee is ₹500, with exemptions for women, SC/ST, PwBD and Ex-Servicemen candidates. Screening, written examinations and post-specific skill, physical or personality tests are detailed in the official advertisement and corrigendum.",
       "pdf_link": "https://recruitment.csir.res.in/mts_2026/Advertisement.pdf",
       "important_dates": {
@@ -51,24 +51,24 @@
       "employment_type": "OTHER",
       "official_notification_url": "https://recruitment.csir.res.in/mts_2026/Advertisement.pdf",
       "official_application_url": "https://recruitment.csir.res.in/",
-      "official_website": "https://www.csir.res.in/en/career-opportunities/recruitment",
+      "official_website": "https://www.csir.res.in/",
       "description_summary": "CSIR's R&A/02/2026 direct recruitment covers 29 vacancies across five post categories.",
       "published_date": "20-11-2026",
       "description_complete": true,
-      "original_source_url": "https://www.csir.res.in/en/career-opportunities/recruitment",
+      "original_source_url": "https://recruitment.csir.res.in/mts_2026/Advertisement.pdf",
       "last_verified": "2026-11-30",
       "status": "active",
       "verification_status": "official_verified",
       "links": [
-        "https://www.csir.res.in/en/career-opportunities/recruitment",
         "https://recruitment.csir.res.in/",
         "https://recruitment.csir.res.in/mts_2026/Advertisement.pdf",
-        "https://www.csir.res.in/sites/default/files/2026-11/corrigendum_advt.pdf"
+        "https://www.csir.res.in/sites/default/files/2026-11/corrigendum_advt.pdf",
+        "https://www.csir.res.in/"
       ],
       "source_refs": [
         {
-          "source": "csir.res.in",
-          "url": "https://www.csir.res.in/en/career-opportunities/recruitment"
+          "source": "recruitment.csir.res.in",
+          "url": "https://recruitment.csir.res.in/"
         },
         {
           "source": "recruitment.csir.res.in",
@@ -79,8 +79,8 @@
           "url": "https://www.csir.res.in/sites/default/files/2026-11/corrigendum_advt.pdf"
         },
         {
-          "source": "recruitment.csir.res.in",
-          "url": "https://recruitment.csir.res.in/"
+          "source": "csir.res.in",
+          "url": "https://www.csir.res.in/"
         }
       ]
     },
