@@ -60,11 +60,58 @@ def _publish_detail_pages():
         logger.error(f"❌ Failed to regenerate job detail pages: {e}")
 
 
+def _record_preference(job):
+    """Prefer official, complete records when legacy manifests contain duplicate IDs."""
+    return (
+        1 if job.get('verification_status') == 'official_verified'
+        and job.get('official_notification_url') else 0,
+        1 if job.get('description_complete') is True else 0,
+        len(job.get('description') or ''),
+        1 if job.get('published_date') else 0,
+        1 if job.get('valid_through') else 0,
+    )
+
+
+def _deduplicate_manifest_by_id(jobs, now=None):
+    """Collapse duplicate IDs, retaining the strongest record and its source refs."""
+    deduped = []
+    index_by_id = {}
+    changed_by_id = {}
+    duplicate_count = 0
+
+    for job in jobs or []:
+        job_id = job.get('id')
+        if not job_id or job_id not in index_by_id:
+            if job_id:
+                index_by_id[job_id] = len(deduped)
+            deduped.append(job)
+            continue
+
+        duplicate_count += 1
+        index = index_by_id[job_id]
+        existing = deduped[index]
+        if _record_preference(job) > _record_preference(existing):
+            preferred, fallback = job, existing
+        else:
+            preferred, fallback = existing, job
+
+        merged, _ = merge_job(preferred, fallback, now=now)
+        deduped[index] = merged
+        # Always rewrite the per-job JSON from the preferred manifest record.
+        changed_by_id[job_id] = merged
+
+    return deduped, duplicate_count, list(changed_by_id.values())
+
+
 def _index_existing_jobs(jobs):
     """Lookup indexes + duplicate key sets for the stored records."""
-    by_url, by_adv, by_td = {}, {}, {}
-    urls, adv_keys, td_keys = set(), set(), set()
+    by_url, by_adv, by_td, by_id = {}, {}, {}, {}
+    urls, adv_keys, td_keys, ids = set(), set(), set(), set()
     for idx, job in enumerate(jobs):
+        job_id = job.get('id')
+        if job_id:
+            ids.add(job_id)
+            by_id.setdefault(job_id, idx)
         url = job.get('url')
         if url:
             urls.add(url)
@@ -80,8 +127,8 @@ def _index_existing_jobs(jobs):
     adv_keys.discard(None)
     td_keys.discard(None)
     return {
-        'urls': urls, 'adv_keys': adv_keys, 'td_keys': td_keys,
-        'by_url': by_url, 'by_adv': by_adv, 'by_td': by_td,
+        'urls': urls, 'adv_keys': adv_keys, 'td_keys': td_keys, 'ids': ids,
+        'by_url': by_url, 'by_adv': by_adv, 'by_td': by_td, 'by_id': by_id,
     }
 
 
@@ -102,6 +149,22 @@ def main(dry_run=False):
 
     manifest = load_manifest()
     manifest_jobs = manifest.get('jobs', [])
+    manifest_jobs, manifest_duplicate_ids, deduplicated_records = _deduplicate_manifest_by_id(
+        manifest_jobs, now=now
+    )
+    if manifest_duplicate_ids:
+        logger.warning(
+            f"⚠️ Removed {manifest_duplicate_ids} duplicate job-ID entry/entries from the manifest."
+        )
+        backup_manifest()
+        manifest['jobs'] = manifest_jobs
+        manifest['last_updated'] = now
+        counters = count_statuses(manifest_jobs)
+        manifest['total_jobs'] = counters['total_jobs']
+        manifest['active_jobs'] = counters['active_jobs']
+        manifest['expired_jobs'] = counters['expired_jobs']
+        save_jobs_to_files(deduplicated_records)
+        save_manifest(manifest)
     existing = _index_existing_jobs(manifest_jobs)
     existing_job_urls = existing['urls']
     existing_adv_keys = existing['adv_keys']
@@ -147,11 +210,15 @@ def main(dry_run=False):
     merged_count = 0
     rejected_unsafe = 0
     merge_details = []
+    merged_jobs_to_write = {}
     jobs_to_process = []
     official_to_add = []
 
     for job_candidate in all_scraped_jobs:
-        dup_reason = is_duplicate_job(job_candidate, existing_job_urls, existing_adv_keys, existing_td_keys)
+        dup_reason = is_duplicate_job(
+            job_candidate, existing_job_urls, existing_adv_keys,
+            existing_td_keys, existing['ids']
+        )
         if dup_reason:
             duplicate_count += 1
             logger.info(f"Duplicate ({dup_reason}): {job_candidate.get('title', '')[:60]}")
@@ -166,10 +233,13 @@ def main(dry_run=False):
                 idx = existing['by_adv'].get(advertisement_key(job_candidate))
             elif dup_reason == 'same-title-date':
                 idx = existing['by_td'].get(title_date_key(job_candidate))
+            elif dup_reason == 'same-id':
+                idx = existing['by_id'].get(job_candidate.get('id'))
             if idx is not None:
                 merged_job, filled = merge_job(manifest_jobs[idx], job_candidate, now=now)
                 if filled:
                     manifest_jobs[idx] = merged_job
+                    merged_jobs_to_write[merged_job.get('id')] = merged_job
                     merged_count += 1
                     merge_details.append({
                         'id': merged_job.get('id'),
@@ -193,6 +263,8 @@ def main(dry_run=False):
         else:
             jobs_to_process.append(job_candidate)
         existing_job_urls.add(job_candidate['url'])
+        if job_candidate.get('id'):
+            existing['ids'].add(job_candidate['id'])
         adv_key = advertisement_key(job_candidate)
         if adv_key:
             existing_adv_keys.add(adv_key)
@@ -270,6 +342,8 @@ def main(dry_run=False):
 
     if new_jobs_to_add:
         saved_count = save_jobs_to_files(new_jobs_to_add)
+        if merged_jobs_to_write:
+            save_jobs_to_files(list(merged_jobs_to_write.values()))
         manifest['jobs'].extend(new_jobs_to_add)
         manifest['last_updated'] = now
         counters = count_statuses(manifest['jobs'])
@@ -280,8 +354,15 @@ def main(dry_run=False):
 
         logger.info(f"\n✅ Successfully added {saved_count} new jobs to the system!")
     elif manifest_dirty:
-        # Merges changed existing records: persist them too.
+        # Merges changed existing records: persist both JSON files and manifest.
+        if merged_jobs_to_write:
+            save_jobs_to_files(list(merged_jobs_to_write.values()))
+        manifest['jobs'] = manifest_jobs
         manifest['last_updated'] = now
+        counters = count_statuses(manifest_jobs)
+        manifest['total_jobs'] = counters['total_jobs']
+        manifest['active_jobs'] = counters['active_jobs']
+        manifest['expired_jobs'] = counters['expired_jobs']
         save_manifest(manifest)
         logger.info("\n♻️ No new jobs, but merged duplicate information into existing records.")
     else:
