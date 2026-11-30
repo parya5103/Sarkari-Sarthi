@@ -10,6 +10,8 @@ and the storage-level status backfill during refresh_job_statuses.
 Run with: python -m pytest tests/test_job_schema.py -v
 """
 from datetime import date, timedelta
+import json
+from pathlib import Path
 
 import pytest
 
@@ -540,3 +542,26 @@ class TestStorageStatusRefresh:
         storage.backup_manifest(now=date(2026, 11, 3))
         backups = list((job_dir / 'backup').glob('manifest_backup_*.json'))
         assert len(backups) == 1
+
+
+
+def test_official_csir_and_igib_records_keep_complete_source_facts():
+    """Real manual-verified records retain official links and complete schema data."""
+    for job_id in ("csir_ra_02_2026", "b379a4216642ed20155ffecdfb64f61e"):
+        path = Path(__file__).resolve().parents[1] / "jobs" / (job_id + ".json")
+        with path.open(encoding="utf-8") as handle:
+            job = json.load(handle)
+
+        assert job["id"] == job_id
+        assert is_official_url(job["official_notification_url"])
+        assert is_official_url(job["official_application_url"])
+        assert job["description_complete"] is True
+        assert len(job["description"]) >= 200
+        assert int(job["vacancies"]) > 0
+        assert job["published_date"]
+        assert job["valid_through"] == job["important_dates"]["last_date"]
+        assert job["location"]["addressCountry"] == "IN"
+        assert job["employment_type"] in {
+            "FULL_TIME", "PART_TIME", "CONTRACTOR", "TEMPORARY",
+            "INTERN", "VOLUNTEER", "PER_DIEM", "OTHER",
+        }
