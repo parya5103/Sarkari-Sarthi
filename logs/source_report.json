@@ -1,11 +1,11 @@
 {
-  "run_started_at": "2026-11-30T11:19:32.088988",
-  "generated_at": "2026-11-30T11:20:36.815088",
+  "run_started_at": "2026-11-30T11:52:55.848542",
+  "generated_at": "2026-11-30T11:54:12.764971",
   "totals": {
     "raw_candidates": 10,
-    "new_jobs": 10,
-    "duplicates": 0,
-    "merged": 0,
+    "new_jobs": 3,
+    "duplicates": 7,
+    "merged": 7,
     "rejected_unsafe_ids": 0,
     "expired_now": 47,
     "archived_expired": 0
@@ -13,26 +13,26 @@
   "sources": [
     {
       "source": "allgovernmentjobs.in",
-      "last_fetch": "2026-11-30T11:19:36.790087",
+      "last_fetch": "2026-11-30T11:53:01.233516",
       "status": "ok",
       "permission": "allowed",
-      "duration_s": 3.95,
+      "duration_s": 4.64,
       "discovered": 10,
       "notes": "",
-      "accepted": 10
+      "accepted": 3
     },
     {
       "source": "bharatsarkarijob.com",
-      "last_fetch": "2026-11-30T11:19:37.451566",
+      "last_fetch": "2026-11-30T11:53:00.185255",
       "status": "no-jobs",
       "permission": "allowed",
-      "duration_s": 4.49,
+      "duration_s": 4.05,
       "discovered": 0,
       "notes": "listing fetched but no vacancy links parsed"
     },
     {
       "source": "employmentnews.gov.in",
-      "last_fetch": "2026-11-30T11:20:26.509094",
+      "last_fetch": "2026-11-30T11:54:01.530985",
       "status": "fetch-failed",
       "permission": "unverified",
       "discovered": 0,
@@ -40,52 +40,97 @@
     },
     {
       "source": "www.freejobalert.com",
-      "last_fetch": "2026-11-30T11:19:36.019751",
+      "last_fetch": "2026-11-30T11:52:59.806528",
       "status": "no-jobs",
       "permission": "allowed",
-      "duration_s": 3.71,
+      "duration_s": 3.83,
       "discovered": 0,
       "notes": "listing fetched but no vacancy links parsed"
     },
     {
       "source": "www.fresherslive.com",
-      "last_fetch": "2026-11-30T11:19:45.666220",
+      "last_fetch": "2026-11-30T11:53:10.934322",
       "status": "fetch-failed",
       "permission": "allowed",
-      "duration_s": 9.57,
+      "duration_s": 10.93,
       "discovered": 0,
       "notes": "listing page unreachable or blocked"
     },
     {
       "source": "www.freshersnow.com",
-      "last_fetch": "2026-11-30T11:19:36.010726",
+      "last_fetch": "2026-11-30T11:53:02.838542",
       "status": "no-jobs",
       "permission": "allowed",
-      "duration_s": 3.28,
+      "duration_s": 6.61,
       "discovered": 0,
       "notes": "listing fetched but no vacancy links parsed"
     },
     {
       "source": "www.freshersworld.com",
-      "last_fetch": "2026-11-30T11:19:45.980157",
+      "last_fetch": "2026-11-30T11:53:09.068057",
       "status": "fetch-failed",
       "permission": "allowed",
-      "duration_s": 9.62,
+      "duration_s": 8.95,
       "discovered": 0,
       "notes": "listing page unreachable or blocked"
     },
     {
       "source": "www.jobriya.com",
-      "last_fetch": "2026-11-30T11:19:37.934375",
+      "last_fetch": "2026-11-30T11:53:20.622887",
       "status": "no-jobs",
       "permission": "allowed",
-      "duration_s": 5.52,
+      "duration_s": 24.44,
       "discovered": 0,
       "notes": "listing fetched but no vacancy links parsed"
     },
     {
       "source": "www.jobsarkari.com",
-      "last_fetch": "2026-11-30T11:19:39.849357",
+      "last_fetch": "2026-11-30T11:53:03.440993",
+      "status": "no-jobs",
+      "permission": "allowed",
+      "duration_s": 3.15,
+      "discovered": 0,
+      "notes": "listing fetched but no vacancy links parsed"
+    },
+    {
+      "source": "www.mysarkarinaukri.com",
+      "last_fetch": "2026-11-30T11:53:03.957107",
+      "status": "fetch-failed",
+      "permission": "allowed",
+      "duration_s": 8.02,
+      "discovered": 0,
+      "notes": "listing page unreachable or blocked"
+    },
+    {
+      "source": "www.rojgarresult.com",
+      "last_fetch": "2026-11-30T11:53:01.706030",
+      "status": "no-jobs",
+      "permission": "allowed",
+      "duration_s": 4.83,
+      "discovered": 0,
+      "notes": "listing fetched but no vacancy links parsed"
+    },
+    {
+      "source": "www.sarkari-naukri.info",
+      "last_fetch": "2026-11-30T11:53:07.518917",
+      "status": "fetch-failed",
+      "permission": "allowed",
+      "duration_s": 11.03,
+      "discovered": 0,
+      "notes": "listing page unreachable or blocked"
+    },
+    {
+      "source": "www.sarkariexam.com",
+      "last_fetch": "2026-11-30T11:52:59.890027",
+      "status": "no-jobs",
+      "permission": "allowed",
+      "duration_s": 3.61,
+      "discovered": 0,
+      "notes": "listing fetched but no vacancy links parsed"
+    },
+    {
+      "source": "www.sarkarinaukri.com",
+      "last_fetch": "2026-11-30T11:52:59.882777",
       "status": "no-jobs",
       "permission": "allowed",
       "duration_s": 3.74,
@@ -93,56 +138,11 @@
       "notes": "listing fetched but no vacancy links parsed"
     },
     {
-      "source": "www.mysarkarinaukri.com",
-      "last_fetch": "2026-11-30T11:19:41.333626",
-      "status": "fetch-failed",
-      "permission": "allowed",
-      "duration_s": 9.1,
-      "discovered": 0,
-      "notes": "listing page unreachable or blocked"
-    },
-    {
-      "source": "www.rojgarresult.com",
-      "last_fetch": "2026-11-30T11:19:38.632028",
-      "status": "no-jobs",
-      "permission": "allowed",
-      "duration_s": 5.6,
-      "discovered": 0,
-      "notes": "listing fetched but no vacancy links parsed"
-    },
-    {
-      "source": "www.sarkari-naukri.info",
-      "last_fetch": "2026-11-30T11:19:43.465236",
-      "status": "fetch-failed",
-      "permission": "allowed",
-      "duration_s": 10.68,
-      "discovered": 0,
-      "notes": "listing page unreachable or blocked"
-    },
-    {
-      "source": "www.sarkariexam.com",
-      "last_fetch": "2026-11-30T11:19:36.014621",
-      "status": "no-jobs",
-      "permission": "allowed",
-      "duration_s": 3.78,
-      "discovered": 0,
-      "notes": "listing fetched but no vacancy links parsed"
-    },
-    {
-      "source": "www.sarkarinaukri.com",
-      "last_fetch": "2026-11-30T11:19:35.949594",
-      "status": "no-jobs",
-      "permission": "allowed",
-      "duration_s": 3.62,
-      "discovered": 0,
-      "notes": "listing fetched but no vacancy links parsed"
-    },
-    {
       "source": "www.sarkarinaukridaily.in",
-      "last_fetch": "2026-11-30T11:19:39.396498",
+      "last_fetch": "2026-11-30T11:53:03.553127",
       "status": "no-jobs",
       "permission": "allowed",
-      "duration_s": 3.22,
+      "duration_s": 3.44,
       "discovered": 0,
       "notes": "listing fetched but no vacancy links parsed"
     }

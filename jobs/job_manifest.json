@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-11-30",
-  "total_jobs": 348,
-  "active_jobs": 301,
+  "last_updated": "2026-11-30T11:52:55.848548",
+  "total_jobs": 351,
+  "active_jobs": 304,
   "expired_jobs": 47,
   "jobs": [
     {
@@ -14048,9 +14048,15 @@
       "description_summary": null,
       "published_date": null,
       "original_source_url": "https://allgovernmentjobs.in/grse-notification-2026-apply-online-for-211-apprentice-hr-trainee-posts/45678",
-      "last_verified": "2026-11-30T11:19:36.770917",
+      "last_verified": "2026-11-30T11:52:55.848548",
       "status": "active",
-      "verification_status": "secondary_source_only"
+      "verification_status": "secondary_source_only",
+      "source_refs": [
+        {
+          "source": "allgovernmentjobs.in",
+          "url": "https://allgovernmentjobs.in/grse-notification-2026-apply-online-for-211-apprentice-hr-trainee-posts/45678"
+        }
+      ]
     },
     {
       "id": "d72390f7d4c6b1e1465dbb331ef83fdf",
@@ -14093,9 +14099,15 @@
       "description_summary": null,
       "published_date": null,
       "original_source_url": "https://allgovernmentjobs.in/cutn-notification-2026-apply-online-for-03-project-assistant-posts/45685",
-      "last_verified": "2026-11-30T11:19:36.770856",
+      "last_verified": "2026-11-30T11:52:55.848548",
       "status": "active",
-      "verification_status": "secondary_source_only"
+      "verification_status": "secondary_source_only",
+      "source_refs": [
+        {
+          "source": "allgovernmentjobs.in",
+          "url": "https://allgovernmentjobs.in/cutn-notification-2026-apply-online-for-03-project-assistant-posts/45685"
+        }
+      ]
     },
     {
       "id": "e07c48b0e0188cc5df83045a5a3deb22",
@@ -14139,9 +14151,15 @@
       "description_summary": null,
       "published_date": null,
       "original_source_url": "https://allgovernmentjobs.in/tiss-notification-2026-apply-online-for-executive-assistant-posts/45682",
-      "last_verified": "2026-11-30T11:19:36.770900",
+      "last_verified": "2026-11-30T11:52:55.848548",
       "status": "active",
-      "verification_status": "secondary_source_only"
+      "verification_status": "secondary_source_only",
+      "source_refs": [
+        {
+          "source": "allgovernmentjobs.in",
+          "url": "https://allgovernmentjobs.in/tiss-notification-2026-apply-online-for-executive-assistant-posts/45682"
+        }
+      ]
     },
     {
       "id": "3b8bc55793402330e6bd6afadacf2e07",
@@ -14184,9 +14202,15 @@
       "description_summary": null,
       "published_date": null,
       "original_source_url": "https://allgovernmentjobs.in/sctimst-recruitment-2026-walk-in-interview-for-various-project-technical-support-iii-posts/45681",
-      "last_verified": "2026-11-30T11:19:36.774265",
+      "last_verified": "2026-11-30T11:52:55.848548",
       "status": "active",
-      "verification_status": "secondary_source_only"
+      "verification_status": "secondary_source_only",
+      "source_refs": [
+        {
+          "source": "allgovernmentjobs.in",
+          "url": "https://allgovernmentjobs.in/sctimst-recruitment-2026-walk-in-interview-for-various-project-technical-support-iii-posts/45681"
+        }
+      ]
     },
     {
       "id": "6b510f415bbca068653d6fc9306b5740",
@@ -14229,9 +14253,15 @@
       "description_summary": null,
       "published_date": null,
       "original_source_url": "https://allgovernmentjobs.in/nit-goa-recruitment-2026-apply-online-for-various-faculty-posts/45679",
-      "last_verified": "2026-11-30T11:19:36.774306",
+      "last_verified": "2026-11-30T11:52:55.848548",
       "status": "active",
-      "verification_status": "secondary_source_only"
+      "verification_status": "secondary_source_only",
+      "source_refs": [
+        {
+          "source": "allgovernmentjobs.in",
+          "url": "https://allgovernmentjobs.in/nit-goa-recruitment-2026-apply-online-for-various-faculty-posts/45679"
+        }
+      ]
     },
     {
       "id": "5d55732029be55e5db7c4969371c30e6",
@@ -14274,9 +14304,15 @@
       "description_summary": null,
       "published_date": null,
       "original_source_url": "https://allgovernmentjobs.in/igims-recruitment-2026-walk-in-interview-for-07-senior-resident-posts/45680",
-      "last_verified": "2026-11-30T11:19:36.774289",
+      "last_verified": "2026-11-30T11:52:55.848548",
       "status": "active",
-      "verification_status": "secondary_source_only"
+      "verification_status": "secondary_source_only",
+      "source_refs": [
+        {
+          "source": "allgovernmentjobs.in",
+          "url": "https://allgovernmentjobs.in/igims-recruitment-2026-walk-in-interview-for-07-senior-resident-posts/45680"
+        }
+      ]
     },
     {
       "id": "18cba557970dc0b1316d17499bd58980",
@@ -14365,7 +14401,149 @@
       "description_summary": null,
       "published_date": null,
       "original_source_url": "https://allgovernmentjobs.in/csir-ncl-recruitment-2026-apply-online-for-various-project-associate-i-posts/45677",
-      "last_verified": "2026-11-30T11:19:36.774325",
+      "last_verified": "2026-11-30T11:52:55.848548",
+      "status": "active",
+      "verification_status": "secondary_source_only",
+      "source_refs": [
+        {
+          "source": "allgovernmentjobs.in",
+          "url": "https://allgovernmentjobs.in/csir-ncl-recruitment-2026-apply-online-for-various-project-associate-i-posts/45677"
+        }
+      ]
+    },
+    {
+      "id": "b379a4216642ed20155ffecdfb64f61e",
+      "title": "CSIR IGIB Notification 2026 - Apply Online for 08 Medical Lab Technician and RAC Posts",
+      "url": "https://allgovernmentjobs.in/csir-igib-notification-2026-apply-online-for-08-medical-lab-technician-and-rac-posts/45683",
+      "source": "allgovernmentjobs.in",
+      "description": "CSIR-Institute of Genomics & Integrative Biology (CSIR-IGIB) has released the official notification for the recruitment of 08 Medical Lab Technician and RAC Jobs. Candidates who have passed 10th or ITI can grab this chance and apply for the CSIR IGIB Notification 2026 . Here we have included the age limit, selection process, salary structure, education details, application fee, and how to apply for these posts. Interested and eligible candidates can apply online by the last date of applicatio...",
+      "pdf_link": null,
+      "important_dates": {
+        "found_date": "29-11-2026"
+      },
+      "category": "Medical",
+      "skills": [],
+      "scraped_at": "2026-11-30T11:53:01.221060",
+      "links": [],
+      "job_title": "CSIR IGIB Notification 2026 - Apply Online for 08 Medical Lab Technician and RAC Posts",
+      "valid_through": null,
+      "organization": null,
+      "department": null,
+      "recruitment_board": null,
+      "location": null,
+      "state": null,
+      "district": null,
+      "vacancies": null,
+      "advertisement_no": null,
+      "qualification": null,
+      "minimum_qualification": null,
+      "age_limit": null,
+      "age_min": null,
+      "age_max": null,
+      "age_relaxation": null,
+      "salary": null,
+      "pay_scale": null,
+      "application_fee": null,
+      "selection_process": null,
+      "employment_type": null,
+      "official_notification_url": null,
+      "official_application_url": null,
+      "official_website": null,
+      "description_summary": null,
+      "published_date": null,
+      "original_source_url": "https://allgovernmentjobs.in/csir-igib-notification-2026-apply-online-for-08-medical-lab-technician-and-rac-posts/45683",
+      "last_verified": "2026-11-30T11:53:01.221060",
+      "status": "active",
+      "verification_status": "secondary_source_only"
+    },
+    {
+      "id": "6383eb935fc530e3ba174f10e2465223",
+      "title": "MSEBHCL Notification 2026 - Apply Offline for 03 Executive Director Posts",
+      "url": "https://allgovernmentjobs.in/msebhcl-notification-2026-apply-offline-for-03-executive-director-posts/45684",
+      "source": "allgovernmentjobs.in",
+      "description": "The Maharashtra State Electricity Board Holding Company (MSEBHCL) has officially released the notification to fill the vacancies of 03 Executive Director Jobs. Interested and eligibile candidates can use this opportunity to apply for these posts before the last date of application. Candidates who have completed their B.E./B. Tech in Electrical, Electronics, and Mechanical Engineering can apply for the MSEBHCL Notification 2026 . The interested applicants can apply in offline mode. Here we hav...",
+      "pdf_link": null,
+      "important_dates": {
+        "last_date": "21-12-2026",
+        "found_date": "30-11-2026"
+      },
+      "category": "General",
+      "skills": [],
+      "scraped_at": "2026-11-30T11:53:01.221047",
+      "links": [],
+      "job_title": "MSEBHCL Notification 2026 - Apply Offline for 03 Executive Director Posts",
+      "valid_through": "21-12-2026",
+      "organization": null,
+      "department": null,
+      "recruitment_board": null,
+      "location": null,
+      "state": null,
+      "district": null,
+      "vacancies": null,
+      "advertisement_no": null,
+      "qualification": null,
+      "minimum_qualification": null,
+      "age_limit": null,
+      "age_min": null,
+      "age_max": null,
+      "age_relaxation": null,
+      "salary": null,
+      "pay_scale": null,
+      "application_fee": null,
+      "selection_process": null,
+      "employment_type": null,
+      "official_notification_url": null,
+      "official_application_url": null,
+      "official_website": null,
+      "description_summary": null,
+      "published_date": null,
+      "original_source_url": "https://allgovernmentjobs.in/msebhcl-notification-2026-apply-offline-for-03-executive-director-posts/45684",
+      "last_verified": "2026-11-30T11:53:01.221047",
+      "status": "active",
+      "verification_status": "secondary_source_only"
+    },
+    {
+      "id": "4c620bc6d74fde65ef81df8231ece251",
+      "title": "AIIMS Delhi Notification 2026 - Apply for Project Research Scientist I Posts",
+      "url": "https://allgovernmentjobs.in/aiims-delhi-notification-2026-apply-for-project-research-scientist-i-posts/45686",
+      "source": "allgovernmentjobs.in",
+      "description": "All India Institute of Medical Sciences, Delhi (AIIMS Delhi) has officially released the notification for 2026. Allotted various vacancies for Project Research Scientist I Jobs. Candidates who have qualified in MBBS, BDS, or B.V.Sc can grab this chance and apply for the AIIMS Delhi Notification 2026 . Here we provide more details about the age limit, selection process, salary structure, education details, application fee, and how to apply for these posts. If you are looking for more, here is ...",
+      "pdf_link": null,
+      "important_dates": {
+        "found_date": "12-12-2026"
+      },
+      "category": "Medical",
+      "skills": [],
+      "scraped_at": "2026-11-30T11:53:01.221009",
+      "links": [],
+      "job_title": "AIIMS Delhi Notification 2026 - Apply for Project Research Scientist I Posts",
+      "valid_through": null,
+      "organization": null,
+      "department": null,
+      "recruitment_board": null,
+      "location": null,
+      "state": null,
+      "district": null,
+      "vacancies": null,
+      "advertisement_no": null,
+      "qualification": null,
+      "minimum_qualification": null,
+      "age_limit": null,
+      "age_min": null,
+      "age_max": null,
+      "age_relaxation": null,
+      "salary": null,
+      "pay_scale": null,
+      "application_fee": null,
+      "selection_process": null,
+      "employment_type": null,
+      "official_notification_url": null,
+      "official_application_url": null,
+      "official_website": null,
+      "description_summary": null,
+      "published_date": null,
+      "original_source_url": "https://allgovernmentjobs.in/aiims-delhi-notification-2026-apply-for-project-research-scientist-i-posts/45686",
+      "last_verified": "2026-11-30T11:53:01.221009",
       "status": "active",
       "verification_status": "secondary_source_only"
     },
