@@ -349,6 +349,17 @@ class TestDeduplication:
         }
         assert is_duplicate_job(cand, set(), set(), td_keys) is None
 
+    def test_same_stable_id_duplicate_even_when_source_url_differs(self):
+        cand = {
+            'id': 'b379a4216642ed20155ffecdfb64f61e',
+            'url': 'https://allgovernmentjobs.in/csir-igib/45683',
+            'title': 'CSIR IGIB Notification 2026',
+        }
+        assert is_duplicate_job(
+            cand, set(), set(),
+            existing_ids={'b379a4216642ed20155ffecdfb64f61e'},
+        ) == 'same-id'
+
     def test_partial_advertisement_key_is_none(self):
         assert advertisement_key({'advertisement_no': 'ADV/2026/01'}) is None
         assert advertisement_key({'organization': 'SSC'}) is None
@@ -399,7 +410,20 @@ class TestMergeJob:
         refs = merged.get('source_refs') or []
         assert len(refs) == 1
 
-    def test_deadline_extension_applies(self):
+    def test_deadline_extension_applies_only_to_official_verified_source(self):
+        job = normalize_job(private_job())
+        job['important_dates'] = {'last_date': '10-11-2026'}
+        incoming = {
+            'source': 'recruitment.csir.res.in',
+            'url': 'https://recruitment.csir.res.in/notice',
+            'official_notification_url': 'https://recruitment.csir.res.in/notice.pdf',
+            'important_dates': {'last_date': '05-12-2026'},
+        }
+        merged, filled = merge_job(job, incoming)
+        assert merged['important_dates']['last_date'] == '05-12-2026'
+        assert merged.get('deadline_extended') is True
+
+    def test_secondary_source_cannot_extend_existing_deadline(self):
         job = normalize_job(private_job())
         job['important_dates'] = {'last_date': '10-11-2026'}
         incoming = {
@@ -407,9 +431,9 @@ class TestMergeJob:
             'url': 'https://portal-b.in/x',
             'important_dates': {'last_date': '05-12-2026'},
         }
-        merged, filled = merge_job(job, incoming)
-        assert merged['important_dates']['last_date'] == '05-12-2026'
-        assert merged.get('deadline_extended') is True
+        merged, _ = merge_job(job, incoming)
+        assert merged['important_dates']['last_date'] == '10-11-2026'
+        assert merged.get('deadline_extended') is not True
 
     def test_earlier_deadline_does_not_shorten(self):
         job = normalize_job(private_job())
