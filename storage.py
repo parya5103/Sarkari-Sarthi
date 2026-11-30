@@ -135,13 +135,13 @@ def backup_manifest(now=None):
         return None
 
 def save_jobs_to_files(jobs):
-    """Save jobs to individual JSON files."""
+    """Create or update job records in their individual JSON files."""
     saved_count = 0
     if not jobs:
         logger.info("No new jobs to save to individual files.")
         return 0
 
-    logger.info(f"\n💾 Saving {len(jobs)} new jobs to individual files in '{JOB_DIR}'...")
+    logger.info(f"\n💾 Saving/updating {len(jobs)} job record(s) in individual files in '{JOB_DIR}'...")
     os.makedirs(JOB_DIR, exist_ok=True)
 
     for i, job in enumerate(jobs, 1):
@@ -153,7 +153,7 @@ def save_jobs_to_files(jobs):
         try:
             with open(safe_path, 'w', encoding='utf-8') as f:
                 json.dump(job, f, indent=2, ensure_ascii=False)
-            logger.info(f"  [{i}/{len(jobs)}] ✅ Saved: {job['title'][:60]}... to {os.path.basename(safe_path)}")
+            logger.info(f"  [{i}/{len(jobs)}] ✅ Saved/updated: {job['title'][:60]}... to {os.path.basename(safe_path)}")
             saved_count += 1
         except Exception as e:
             logger.error(f"Error saving job file for ID {job.get('id', 'unknown')} at {safe_path}: {e}")
@@ -261,8 +261,14 @@ def refresh_job_statuses():
 
     active_jobs = []
     expired_jobs = []
+    changed_records = []
     for job_entry in jobs_in_manifest:
         normalized = normalize_job(job_entry)
+        if (
+            normalized.get('status') != job_entry.get('status')
+            or normalized.get('verification_status') != job_entry.get('verification_status')
+        ):
+            changed_records.append(normalized)
         if normalized.get('status') == 'expired':
             expired_jobs.append(normalized)
         else:
@@ -284,6 +290,8 @@ def refresh_job_statuses():
     manifest['active_jobs'] = counters['active_jobs']
     manifest['expired_jobs'] = counters['expired_jobs']
     save_manifest(manifest)
+    if changed_records:
+        save_jobs_to_files(changed_records)
     _remove_orphan_job_files(manifest)
     logger.info(
         f"✅ Status refresh complete: {counters['active_jobs']} active, "
