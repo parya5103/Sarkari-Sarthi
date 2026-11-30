@@ -299,17 +299,20 @@ def title_date_key(job):
 
 
 def is_duplicate_job(candidate, existing_urls, existing_adv_keys,
-                     existing_title_date_keys=None):
+                     existing_title_date_keys=None, existing_ids=None):
     """Return a duplicate reason string, or None if the job is unique.
 
-    Duplicate when the official URL was already stored, when the same
-    (advertisement_no, organization) was already stored, or when an
-    exact normalized title plus the same verified last date was
-    already stored. Titles alone NEVER deduplicate.
+    Duplicate when the URL or deterministic job ID was already stored,
+    when the same (advertisement_no, organization) was stored, or when
+    an exact normalized title plus the same verified last date matches.
+    Titles alone NEVER deduplicate.
     """
     url = candidate.get('url')
     if url and url in existing_urls:
         return 'same-url'
+    candidate_id = candidate.get('id')
+    if candidate_id and existing_ids is not None and candidate_id in existing_ids:
+        return 'same-id'
     key = advertisement_key(candidate)
     if key and key in existing_adv_keys:
         return 'same-advertisement'
@@ -356,7 +359,8 @@ def merge_job(existing, incoming, now=None):
         (incoming.get('important_dates') or {}).get('last_date')
         or incoming.get('last_date')
     )
-    if new_last and (not old_last or new_last > old_last):
+    incoming_is_verified = compute_verification_status(incoming, today=parse_date(now) or None) == 'official_verified'
+    if incoming_is_verified and new_last and (not old_last or new_last > old_last):
         if dates.get('last_date') != (incoming.get('important_dates') or {}).get('last_date'):
             dates['last_date'] = (incoming_dates.get('last_date')
                                   or incoming.get('last_date'))
