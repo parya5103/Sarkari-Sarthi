@@ -1,5 +1,7 @@
+import json
 import pytest
-from fetch_jobs import extract_trending_skills
+import storage
+from fetch_jobs import extract_trending_skills, _deduplicate_manifest_by_id, _index_existing_jobs
 
 def test_extract_trending_skills_empty_or_none():
     """Test with empty string or None."""
@@ -62,3 +64,68 @@ def test_extract_trending_skills_special_characters():
     result = extract_trending_skills(text)
     expected = ["Java", "Sql"]
     assert sorted(result) == sorted(expected)
+
+
+def test_manifest_deduplication_prefers_official_record_and_keeps_source_attribution():
+    job_id = "b379a4216642ed20155ffecdfb64f61e"
+    official = {
+        "id": job_id,
+        "title": "CSIR-IGIB Technician Recruitment 2026 – 8 RAC & MLT Posts",
+        "source": "recruitment.igib.res.in",
+        "url": "https://recruitment.igib.res.in/announcements/official",
+        "official_notification_url": "https://www.igib.res.in/adv/Technician_1_Final_Advertisement.pdf",
+        "official_application_url": "https://recruitment.igib.res.in/",
+        "verification_status": "official_verified",
+        "description_complete": True,
+        "description": "Official notification details " * 20,
+        "published_date": "29-11-2026",
+        "valid_through": "20-12-2026",
+        "important_dates": {"last_date": "20-12-2026"},
+        "vacancies": 8,
+        "organization": "CSIR-IGIB",
+        "location": {"addressCountry": "IN"},
+        "employment_type": "FULL_TIME",
+    }
+    secondary = {
+        "id": job_id,
+        "title": "CSIR IGIB scraped listing",
+        "source": "allgovernmentjobs.in",
+        "url": "https://allgovernmentjobs.in/csir-igib/45683",
+        "verification_status": "secondary_source_only",
+        "description_complete": False,
+        "description": "Short aggregator excerpt.",
+        "important_dates": {"last_date": "25-12-2026"},
+    }
+
+    deduped, duplicates, changed = _deduplicate_manifest_by_id(
+        [official, secondary], now="2026-11-30T11:00:00"
+    )
+
+    assert duplicates == 1
+    assert len(deduped) == 1
+    assert deduped[0]["title"] == official["title"]
+    assert deduped[0]["verification_status"] == "official_verified"
+    assert deduped[0]["important_dates"]["last_date"] == "20-12-2026"
+    assert {"source": secondary["source"], "url": secondary["url"]} in deduped[0]["source_refs"]
+    assert len(changed) == 1
+    assert changed[0]["id"] == job_id
+
+
+def test_existing_job_index_includes_stable_ids():
+    job = {"id": "csir_ra_02_2026", "url": "https://recruitment.csir.res.in/"}
+    indexed = _index_existing_jobs([job])
+    assert "csir_ra_02_2026" in indexed["ids"]
+    assert indexed["by_id"]["csir_ra_02_2026"] == 0
+
+
+def test_save_jobs_to_files_overwrites_stale_record(tmp_path, monkeypatch):
+    job_dir = tmp_path / "jobs"
+    monkeypatch.setattr(storage, "JOB_DIR", str(job_dir))
+    record = {"id": "csir_ra_02_2026", "title": "Secondary title"}
+    assert storage.save_jobs_to_files([record]) == 1
+
+    record["title"] = "Official verified title"
+    assert storage.save_jobs_to_files([record]) == 1
+
+    saved = json.loads((job_dir / "csir_ra_02_2026.json").read_text(encoding="utf-8"))
+    assert saved["title"] == "Official verified title"
