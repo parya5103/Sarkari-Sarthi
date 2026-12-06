@@ -44,3 +44,12 @@ def test_generated_job_page_has_concise_metadata_and_full_visible_title():
     assert 70 <= len(description) <= 140
     assert "<h1>" + full_title + "</h1>" in html
     assert "Sarkari Sarthi" in title
+
+
+def test_sarkari_listing_page_explicitly_allows_ads_for_live_job_content():
+    root = Path(__file__).resolve().parents[1]
+    homepage = (root / "index.html").read_text(encoding="utf-8")
+    ads_script = (root / "assets" / "js" / "ads.js").read_text(encoding="utf-8")
+
+    assert '<body data-ads-eligible="true">' in homepage
+    assert 'getAttribute("data-ads-eligible") !== "true"' in ads_script
