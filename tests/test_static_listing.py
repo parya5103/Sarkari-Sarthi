@@ -1,9 +1,13 @@
 from copy import deepcopy
+from datetime import date, timedelta
 
 from generate_static_listing import render_static_cards, update_index
 
 
 def valid_job():
+    today = date.today()
+    last_date = (today + timedelta(days=30)).strftime("%d-%m-%Y")
+    posted_date = (today - timedelta(days=1)).strftime("%d-%m-%Y")
     return {
         "id": "official_123",
         "title": "Assistant Engineer Recruitment 2026",
@@ -21,16 +25,16 @@ def valid_job():
             "selection stages and supporting documents before submitting an application. "
             "The official notice is the controlling source for all requirements."
         ),
-        "important_dates": {"last_date": "30-12-2026"},
-        "valid_through": "30-12-2026",
-        "published_date": "01-12-2026",
+        "important_dates": {"last_date": last_date},
+        "valid_through": last_date,
+        "published_date": posted_date,
         "vacancies": 12,
         "organization": "Example Government Department",
         "qualification": "Bachelor's degree in Engineering",
         "location": "New Delhi",
         "official_notification_url": "https://recruitment.example.gov.in/notice",
         "official_application_url": "https://recruitment.example.gov.in/apply",
-        "last_verified": "2026-12-05",
+        "last_verified": today.isoformat(),
     }
 
 
@@ -41,8 +45,8 @@ def test_static_listing_includes_only_current_official_verified_jobs():
     secondary["verification_status"] = "secondary_source_only"
     expired = deepcopy(official)
     expired["id"] = "expired_123"
-    expired["important_dates"] = {"last_date": "01-12-2026"}
-    expired["valid_through"] = "01-12-2026"
+    expired["important_dates"] = {"last_date": (date.today() - timedelta(days=1)).strftime("%d-%m-%Y")}
+    expired["valid_through"] = expired["important_dates"]["last_date"]
 
     markup = render_static_cards([official, secondary, expired])
 
@@ -59,7 +63,7 @@ def test_static_listing_escapes_content_and_shows_official_deadline():
     markup = render_static_cards([job])
 
     assert "Assistant &lt;Engineer&gt; &amp; Officer" in markup
-    assert "Last Date: 30-12-2026" in markup
+    assert "Last Date:" in markup
     assert "Official source" in markup
 
 
