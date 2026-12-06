@@ -53,3 +53,13 @@ def test_sarkari_listing_page_explicitly_allows_ads_for_live_job_content():
 
     assert '<body data-ads-eligible="true">' in homepage
     assert 'getAttribute("data-ads-eligible") !== "true"' in ads_script
+
+
+def test_listing_ads_wait_for_real_job_cards_and_hide_on_empty_results():
+    root = Path(__file__).resolve().parents[1]
+    ads_script = (root / "assets" / "js" / "ads.js").read_text(encoding="utf-8")
+
+    assert 'document.querySelector("#jobsGrid")' in ads_script
+    assert 'grid.querySelector(".job-card")' in ads_script
+    assert 'new MutationObserver' in ads_script
+    assert 'slots[i].setAttribute("hidden", "hidden")' in ads_script
