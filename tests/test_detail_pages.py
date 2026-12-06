@@ -24,17 +24,17 @@ def sample_job(job_id='en_sample1', **overrides):
         'selection_process': 'Written test and interview',
         'advertisement_no': 'SSN/REC/01/2026',
         'description': 'The recruiting authority has published this teaching vacancy for eligible applicants. Review the official notification for the post requirements, educational qualification, application process, required documents, selection stages and important dates. Applicants should compare every condition with the original notice before submitting an application.',
-        'important_dates': {'last_date': '30-11-2026', 'found_date': '02-11-2026'},
-        'valid_through': '30-11-2026',
-        'published_date': '02-11-2026',
+        'important_dates': {'last_date': '30-12-2026', 'found_date': '02-12-2026'},
+        'valid_through': '30-12-2026',
+        'published_date': '02-12-2026',
         'location': {'addressCountry': 'IN', 'addressRegion': 'Himachal Pradesh', 'addressLocality': 'Nagrota'},
         'official_notification_url': 'https://example.gov.in/notice.pdf',
         'official_application_url': 'https://example.gov.in/apply',
         'verification_status': 'official_verified',
         'category': 'Teaching',
         'skills': [],
-        'scraped_at': '2026-11-03T10:00:00',
-        'last_verified': '2026-11-03T10:00:00',
+        'scraped_at': '2026-12-03T10:00:00',
+        'last_verified': '2026-12-03T10:00:00',
         'status': 'active',
     }
     job.update(overrides)
@@ -64,7 +64,7 @@ class TestIndexableDetailPolicy:
         assert is_indexable_detail_job(sample_job(description_complete=False)) is False
 
     def test_valid_through_must_match_last_date(self):
-        assert is_indexable_detail_job(sample_job(valid_through='29-11-2026')) is False
+        assert is_indexable_detail_job(sample_job(valid_through='29-12-2026')) is False
 
     def test_expired_last_date_is_not_indexable(self):
         job = sample_job(important_dates={'last_date': '27-11-2026'})
@@ -91,22 +91,22 @@ class TestJobPostingJsonld:
         ld = job_posting_jsonld(job, detail_url(job['id']))
         assert ld['@type'] == 'JobPosting'
         assert ld['title'] == job['title']
-        assert ld['validThrough'].startswith('2026-11-30T23:59')
+        assert ld['validThrough'].startswith('2026-12-30T23:59')
         assert ld['hiringOrganization']['name'] == 'SAINIK SCHOOL NAGROTA'
-        assert ld['datePosted'] == '2026-11-02'
+        assert ld['datePosted'] == '2026-12-02'
 
     def test_no_valid_through_without_last_date(self):
-        job = sample_job(important_dates={'found_date': '02-11-2026'})
+        job = sample_job(important_dates={'found_date': '02-12-2026'})
         ld = job_posting_jsonld(job, detail_url(job['id']))
         assert 'validThrough' not in ld
 
     def test_valid_through_uses_explicit_ist_closing_time(self):
         job = sample_job(important_dates={
-            'last_date': '21-11-2026',
+            'last_date': '21-12-2026',
             'application_end_time': '5:00 PM IST',
         })
         ld = job_posting_jsonld(job, detail_url(job['id']))
-        assert ld['validThrough'] == '2026-11-21T17:00:00+05:30'
+        assert ld['validThrough'] == '2026-12-21T17:00:00+05:30'
 
     def test_no_jobposting_without_verified_organization(self):
         job = sample_job(organization=None)
@@ -135,7 +135,7 @@ class TestJobPostingJsonld:
         job = sample_job(published_date=None)
         assert job_posting_jsonld(job, detail_url(job['id'])) is None
         ld = job_posting_jsonld(sample_job(), detail_url('en_sample1'))
-        assert ld['datePosted'] == '2026-11-02'
+        assert ld['datePosted'] == '2026-12-02'
         assert 'directApply' not in ld
 
 
@@ -147,12 +147,21 @@ class TestRenderDetailPage:
         assert 'rel="canonical" href="' + detail_url(job['id']) + '"' in page
         assert 'Breadcrumb' in page
         assert 'href="/sarkari-sarthi/"' in page
+        assert 'data-ads-eligible="true"' in page
+        assert 'adsbygoogle.js?client=' in page
+        assert 'data-ad-slot="sarkari-detail-bottom"' in page
+        assert '/assets/js/ads.js' in page
 
     def test_secondary_and_thin_records_are_noindex(self):
         secondary = render_detail_page(sample_job(verification_status='secondary_source_only'), [])
         thin = render_detail_page(sample_job(description='Short notice.'), [])
         assert '<meta name="robots" content="noindex,follow">' in secondary
         assert '<meta name="robots" content="noindex,follow">' in thin
+        for page in (secondary, thin):
+            assert 'data-ads-eligible="false"' in page
+            assert 'adsbygoogle.js?client=' not in page
+            assert 'data-ad-slot="sarkari-detail-bottom"' not in page
+            assert '/assets/js/ads.js' not in page
 
     def test_html_escaped(self):
         job = sample_job(title='X <script>alert(1)</script>')
@@ -167,17 +176,17 @@ class TestRenderDetailPage:
         assert 'u003c' in page
 
     def test_not_specified_shown_for_missing_last_date(self):
-        job = sample_job(important_dates={'found_date': '02-11-2026'})
+        job = sample_job(important_dates={'found_date': '02-12-2026'})
         page = render_detail_page(job, [])
         assert 'Not specified in official notification' in page
 
     def test_verified_closing_time_is_visible_next_to_last_date(self):
         job = sample_job(important_dates={
-            'last_date': '21-11-2026',
+            'last_date': '21-12-2026',
             'application_end_time': '5:00 PM IST',
         })
         page = render_detail_page(job, [])
-        assert '21-11-2026 (5:00 PM IST)' in page
+        assert '21-12-2026 (5:00 PM IST)' in page
 
     def test_verified_recruitment_facts_are_rendered(self):
         job = sample_job(
@@ -306,7 +315,7 @@ class TestWriteDetailPages:
     def test_lastmod_from_last_verified(self, tmp_path):
         write_detail_pages([sample_job('en_lm1')], out_root=str(tmp_path))
         sitemap = (tmp_path / SITEMAP_FILE).read_text(encoding='utf-8')
-        assert '<lastmod>2026-11-03</lastmod>' in sitemap
+        assert '<lastmod>2026-12-03</lastmod>' in sitemap
 
 
 class TestVerificationChip:

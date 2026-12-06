@@ -545,46 +545,55 @@ class TestStorageStatusRefresh:
 
 
 
-def test_official_csir_and_igib_records_keep_complete_source_facts():
-    """Real manual-verified records and the deployed manifest retain the same official facts."""
+def test_official_csir_record_keeps_verified_source_facts_and_igib_stays_secondary():
+    """Only the CSIR record has complete official sources; IGIB remains secondary-only."""
     root = Path(__file__).resolve().parents[1]
     manifest_path = root / "jobs" / "job_manifest.json"
     with manifest_path.open(encoding="utf-8") as handle:
         manifest = json.load(handle)
     manifest_by_id = {record["id"]: record for record in manifest["jobs"]}
 
-    expected = {
-        "csir_ra_02_2026": (29, "Minimum 18 years; upper age", "21-12-2026"),
-        "b379a4216642ed20155ffecdfb64f61e": (8, "18–28 years", "20-12-2026"),
-    }
+    job_id = "csir_ra_02_2026"
+    expected_vacancies, expected_age, expected_last_date = (
+        29, "Minimum 18 years; upper age", "21-12-2026"
+    )
+    path = root / "jobs" / (job_id + ".json")
+    with path.open(encoding="utf-8") as handle:
+        job = json.load(handle)
+    manifest_record = manifest_by_id[job_id]
 
     assert manifest["total_jobs"] == len(manifest["jobs"])
-    for job_id, (expected_vacancies, expected_age, expected_last_date) in expected.items():
-        path = root / "jobs" / (job_id + ".json")
-        with path.open(encoding="utf-8") as handle:
-            job = json.load(handle)
+    assert job["id"] == job_id
+    assert is_official_url(job["official_notification_url"])
+    assert is_official_url(job["official_application_url"])
+    assert job["description_complete"] is True
+    assert len(job["description"]) >= 200
+    assert int(job["vacancies"]) == expected_vacancies
+    assert expected_age in job["age_limit"]
+    assert job["published_date"]
+    assert job["valid_through"] == expected_last_date
+    assert job["important_dates"]["last_date"] == expected_last_date
+    assert job["location"]["addressCountry"] == "IN"
+    assert job["employment_type"] in {
+        "FULL_TIME", "PART_TIME", "CONTRACTOR", "TEMPORARY",
+        "INTERN", "VOLUNTEER", "PER_DIEM", "OTHER",
+    }
+    for field in (
+        "title", "vacancies", "age_limit", "valid_through",
+        "official_notification_url", "official_application_url",
+        "description_complete", "published_date",
+    ):
+        assert manifest_record.get(field) == job.get(field), (
+            f"{job_id}: manifest field {field} differs from the job record"
+        )
 
-        manifest_record = manifest_by_id[job_id]
-        assert job["id"] == job_id
-        assert is_official_url(job["official_notification_url"])
-        assert is_official_url(job["official_application_url"])
-        assert job["description_complete"] is True
-        assert len(job["description"]) >= 200
-        assert int(job["vacancies"]) == expected_vacancies
-        assert expected_age in job["age_limit"]
-        assert job["published_date"]
-        assert job["valid_through"] == expected_last_date
-        assert job["important_dates"]["last_date"] == expected_last_date
-        assert job["location"]["addressCountry"] == "IN"
-        assert job["employment_type"] in {
-            "FULL_TIME", "PART_TIME", "CONTRACTOR", "TEMPORARY",
-            "INTERN", "VOLUNTEER", "PER_DIEM", "OTHER",
-        }
-        for field in (
-            "title", "vacancies", "age_limit", "valid_through",
-            "official_notification_url", "official_application_url",
-            "description_complete", "published_date",
-        ):
-            assert manifest_record.get(field) == job.get(field), (
-                f"{job_id}: manifest field {field} differs from the job record"
-            )
+    igib_id = "b379a4216642ed20155ffecdfb64f61e"
+    igib_path = root / "jobs" / (igib_id + ".json")
+    with igib_path.open(encoding="utf-8") as handle:
+        igib = json.load(handle)
+    assert igib["verification_status"] == "secondary_source_only"
+    assert igib["official_notification_url"] is None
+    assert igib["official_application_url"] is None
+    assert igib.get("description_complete") is not True
+    assert not is_official_url(igib["official_notification_url"])
+    assert not is_official_url(igib["official_application_url"])
