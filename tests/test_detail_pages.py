@@ -24,17 +24,17 @@ def sample_job(job_id='en_sample1', **overrides):
         'selection_process': 'Written test and interview',
         'advertisement_no': 'SSN/REC/01/2026',
         'description': 'The recruiting authority has published this teaching vacancy for eligible applicants. Review the official notification for the post requirements, educational qualification, application process, required documents, selection stages and important dates. Applicants should compare every condition with the original notice before submitting an application.',
-        'important_dates': {'last_date': '30-11-2026', 'found_date': '02-11-2026'},
-        'valid_through': '30-11-2026',
-        'published_date': '02-11-2026',
+        'important_dates': {'last_date': '30-12-2026', 'found_date': '02-12-2026'},
+        'valid_through': '30-12-2026',
+        'published_date': '02-12-2026',
         'location': {'addressCountry': 'IN', 'addressRegion': 'Himachal Pradesh', 'addressLocality': 'Nagrota'},
         'official_notification_url': 'https://example.gov.in/notice.pdf',
         'official_application_url': 'https://example.gov.in/apply',
         'verification_status': 'official_verified',
         'category': 'Teaching',
         'skills': [],
-        'scraped_at': '2026-11-03T10:00:00',
-        'last_verified': '2026-11-03T10:00:00',
+        'scraped_at': '2026-12-03T10:00:00',
+        'last_verified': '2026-12-03T10:00:00',
         'status': 'active',
     }
     job.update(overrides)
@@ -96,13 +96,13 @@ class TestJobPostingJsonld:
         assert ld['datePosted'] == '2026-11-02'
 
     def test_no_valid_through_without_last_date(self):
-        job = sample_job(important_dates={'found_date': '02-11-2026'})
+        job = sample_job(important_dates={'found_date': '02-12-2026'})
         ld = job_posting_jsonld(job, detail_url(job['id']))
         assert 'validThrough' not in ld
 
     def test_valid_through_uses_explicit_ist_closing_time(self):
         job = sample_job(important_dates={
-            'last_date': '21-11-2026',
+            'last_date': '21-12-2026',
             'application_end_time': '5:00 PM IST',
         })
         ld = job_posting_jsonld(job, detail_url(job['id']))
@@ -167,17 +167,17 @@ class TestRenderDetailPage:
         assert 'u003c' in page
 
     def test_not_specified_shown_for_missing_last_date(self):
-        job = sample_job(important_dates={'found_date': '02-11-2026'})
+        job = sample_job(important_dates={'found_date': '02-12-2026'})
         page = render_detail_page(job, [])
         assert 'Not specified in official notification' in page
 
     def test_verified_closing_time_is_visible_next_to_last_date(self):
         job = sample_job(important_dates={
-            'last_date': '21-11-2026',
+            'last_date': '21-12-2026',
             'application_end_time': '5:00 PM IST',
         })
         page = render_detail_page(job, [])
-        assert '21-11-2026 (5:00 PM IST)' in page
+        assert '21-12-2026 (5:00 PM IST)' in page
 
     def test_verified_recruitment_facts_are_rendered(self):
         job = sample_job(
@@ -306,7 +306,7 @@ class TestWriteDetailPages:
     def test_lastmod_from_last_verified(self, tmp_path):
         write_detail_pages([sample_job('en_lm1')], out_root=str(tmp_path))
         sitemap = (tmp_path / SITEMAP_FILE).read_text(encoding='utf-8')
-        assert '<lastmod>2026-11-03</lastmod>' in sitemap
+        assert '<lastmod>2026-12-03</lastmod>' in sitemap
 
 
 class TestVerificationChip:
