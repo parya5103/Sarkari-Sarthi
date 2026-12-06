@@ -70,7 +70,31 @@
     return true;
   }
 
+  var listingObserver = null;
+
+  function hasListingJobCards() {
+    var grid = document.querySelector("#jobsGrid");
+    /* Detail pages have no jobs grid; their eligibility is established by
+       the static official-verification policy before publication. */
+    return !grid || !!grid.querySelector(".job-card");
+  }
+
+  function watchListingContent() {
+    var grid = document.querySelector("#jobsGrid");
+    if (!grid || listingObserver || typeof MutationObserver === "undefined") return;
+    listingObserver = new MutationObserver(function () {
+      if (hasListingJobCards()) {
+        load();
+      } else {
+        var slots = document.querySelectorAll(".ad-slot");
+        for (var i = 0; i < slots.length; i++) slots[i].setAttribute("hidden", "hidden");
+      }
+    });
+    listingObserver.observe(grid, { childList: true, subtree: true });
+  }
+
   function activateSlots() {
+    if (!hasListingJobCards()) return;
     var slots = document.querySelectorAll(".ad-slot[hidden]");
     for (var i = 0; i < slots.length; i++) {
       var box = slots[i];
@@ -92,7 +116,14 @@
 
   function load() {
     if (!adsAllowed()) return;
-    if (document.getElementById("sarkari-adsense-lib")) return; /* no duplicate scripts */
+    if (!hasListingJobCards()) {
+      watchListingContent();
+      return;
+    }
+    if (document.getElementById("sarkari-adsense-lib")) {
+      activateSlots();
+      return;
+    } /* no duplicate scripts */
     if (document.querySelector('script[src*="adsbygoogle.js?client="]')) {
       /* Static AdSense loader already present in the page head - never inject twice. */
       activateSlots();
