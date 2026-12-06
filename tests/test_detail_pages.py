@@ -147,12 +147,21 @@ class TestRenderDetailPage:
         assert 'rel="canonical" href="' + detail_url(job['id']) + '"' in page
         assert 'Breadcrumb' in page
         assert 'href="/sarkari-sarthi/"' in page
+        assert 'data-ads-eligible="true"' in page
+        assert 'adsbygoogle.js?client=' in page
+        assert 'data-ad-slot="sarkari-detail-bottom"' in page
+        assert '/assets/js/ads.js' in page
 
     def test_secondary_and_thin_records_are_noindex(self):
         secondary = render_detail_page(sample_job(verification_status='secondary_source_only'), [])
         thin = render_detail_page(sample_job(description='Short notice.'), [])
         assert '<meta name="robots" content="noindex,follow">' in secondary
         assert '<meta name="robots" content="noindex,follow">' in thin
+        for page in (secondary, thin):
+            assert 'data-ads-eligible="false"' in page
+            assert 'adsbygoogle.js?client=' not in page
+            assert 'data-ad-slot="sarkari-detail-bottom"' not in page
+            assert '/assets/js/ads.js' not in page
 
     def test_html_escaped(self):
         job = sample_job(title='X <script>alert(1)</script>')
