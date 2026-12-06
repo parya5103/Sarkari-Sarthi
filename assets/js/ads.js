@@ -70,13 +70,44 @@
     return true;
   }
 
+  var listingObserver = null;
+
+  function hasListingJobCards() {
+    var grid = document.querySelector("#jobsGrid");
+    /* Detail pages have no jobs grid; their eligibility is established by
+       the static official-verification policy before publication. */
+    return !grid || !!grid.querySelector(".job-card .trust-official");
+  }
+
+  function watchListingContent() {
+    var grid = document.querySelector("#jobsGrid");
+    if (!grid || listingObserver || typeof MutationObserver === "undefined") return;
+    listingObserver = new MutationObserver(function () {
+      if (hasListingJobCards()) {
+        load();
+      } else {
+        var slots = document.querySelectorAll(".ad-slot");
+        for (var i = 0; i < slots.length; i++) slots[i].setAttribute("hidden", "hidden");
+      }
+    });
+    listingObserver.observe(grid, { childList: true, subtree: true });
+  }
+
   function activateSlots() {
+    if (!hasListingJobCards()) return;
     var slots = document.querySelectorAll(".ad-slot[hidden]");
     for (var i = 0; i < slots.length; i++) {
       var box = slots[i];
       var slotId = CONFIG.slots[box.getAttribute("data-ad-slot")];
       var ins = box.querySelector("ins.adsbygoogle");
       if (!slotId || !ins) continue;
+      /* AdSense marks a processed <ins> with data-adsbygoogle-status.
+         If filters hide and later re-show the slot, reveal the existing
+         unit without issuing a duplicate push request. */
+      if (ins.getAttribute("data-adsbygoogle-status")) {
+        box.removeAttribute("hidden");
+        continue;
+      }
       ins.setAttribute("data-ad-client", CONFIG.publisherId);
       ins.setAttribute("data-ad-slot", slotId);
       var extra = CONFIG.slotAttrs[box.getAttribute("data-ad-slot")];
@@ -92,7 +123,15 @@
 
   function load() {
     if (!adsAllowed()) return;
-    if (document.getElementById("sarkari-adsense-lib")) return; /* no duplicate scripts */
+    /* Always observe the listing grid, including when the static verified
+       fallback already contains cards at first paint. Filters can later
+       remove the last official card and must hide the slot immediately. */
+    if (document.querySelector("#jobsGrid")) watchListingContent();
+    if (!hasListingJobCards()) return;
+    if (document.getElementById("sarkari-adsense-lib")) {
+      activateSlots();
+      return;
+    } /* no duplicate scripts */
     if (document.querySelector('script[src*="adsbygoogle.js?client="]')) {
       /* Static AdSense loader already present in the page head - never inject twice. */
       activateSlots();
