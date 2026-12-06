@@ -30,10 +30,8 @@ source-permission table and CI gotchas. This file is the audited summary; keep b
   active); manifest verification_status drives honest trust labels.
 - Frontend: script.js renders tabs + search from the manifest, hides non-compliant records,
   shows trust chips, bookmarks (localStorage key sarkariBookmarks) and honest
-  getRecordTimestamp-based sorting. ads.js is fail-closed (cmpReady) with slots sarkari-mid and
-  sarkari-detail-bottom (fluid). gogo-notifications.js (root) is the GoGo Central push
-  module with apiBase + VAPID configured; firebase-messaging-sw.js supports opt-in.
-- AdSense loader safety: no static `adsbygoogle.js` script tag is emitted in the listing page or generated job detail pages. `assets/js/ads.js` injects it only after `cmpReady` and page-eligibility checks pass; the consent gate also controls Auto ads.
+  getRecordTimestamp-based sorting. Automated job listings and generated job-detail pages are ad-free: no AdSense slot, loader, or ads.js controller is included. gogo-notifications.js (root) is the GoGo Central push module with apiBase + VAPID configured; firebase-messaging-sw.js supports opt-in.
+- AdSense policy: do not add ad code to the automated listing or generated job-detail pages. The optional ads module has no configured slots and will not inject the library until an original editorial page is explicitly reviewed and a placement is configured.
 - admin.html + admin.js are a READ-ONLY manifest viewer (real admin edits happen via GitHub
   web UI / Actions; the old fake client-side password auth was removed on purpose as
   security debt cleanup). Do not reintroduce client-side credential gates.

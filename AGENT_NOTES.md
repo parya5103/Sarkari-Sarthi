@@ -129,22 +129,13 @@ honest product User-Agent, no CAPTCHA/login/anti-bot bypass.
 - Monitor logs/source_report.md after nightly runs for zero-job or
   blocked sources.
 - Keep this file updated with every phase.
-## AdSense consent gate (2026-11-06, branch feat/adsense-consent-gate)
+## AdSense policy and consent gate (updated 2026-12-06)
 
-- assets/js/ads.js no longer guesses the visitor's region from
-  navigator.language or Intl timezone (not reliable consent/geolocation
-  signals; policy violation). Removed CONSENT_REGIONS,
-  regionFromLanguage(), inConsentRequiredRegion().
-- adsAllowed() now fails closed: no ad request anywhere while
-  cmpReady is false. Owner flips cmpReady true ONLY after enabling a
-  Google-certified CMP (AdSense -> Privacy & messaging built-in
-  consent, or Funding Choices); Google's CMP then enforces EEA/UK/CH
-  consent with its own signals.
-- Placement enable/disable: set a slot id to "" in CONFIG.slots
-  (sarkari-mid = 7200569170 display; sarkari-detail-bottom =
-  4574405834 in-article fluid + slotAttrs). Do not invent unit ids.
-- No page may carry a static `adsbygoogle.js` loader tag. The listing and generated detail pages load `assets/js/ads.js`, which injects the AdSense library only after `cmpReady` and the page eligibility checks pass; this also prevents Auto ads from bypassing consent.
-- Do NOT re-introduce browser-language/timezone consent checks.
+- Automated Sarkari listing pages and generated job-detail pages are ad-free. Do not add AdSense code, ad slots, static loader tags, or the ads.js controller to these templates; they are data-driven/templated pages.
+- The optional `assets/js/ads.js` module has no configured placements by default and refuses to inject the library when no slot is configured.
+- Only separately authored, original editorial pages may be considered for ads after manual policy review and a real placement has been configured.
+- The optional module remains fail-closed while `cmpReady` is false. Do not infer consent or geolocation from browser language or timezone.
+- Google-certified CMP consent is required for personalized ads served to users in the EEA, UK and Switzerland; the CMP must be configured and verified before enabling the gate.
 
 
 ## MP official recruitment directory (2026-11-28)

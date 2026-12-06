@@ -46,30 +46,27 @@ def test_generated_job_page_has_concise_metadata_and_full_visible_title():
     assert "Sarkari Sarthi" in title
 
 
-def test_sarkari_listing_page_explicitly_allows_ads_for_live_job_content():
+def test_sarkari_listing_page_is_ad_free_because_job_data_is_automated():
     root = Path(__file__).resolve().parents[1]
     homepage = (root / "index.html").read_text(encoding="utf-8")
-    ads_script = (root / "assets" / "js" / "ads.js").read_text(encoding="utf-8")
+    assert "data-ads-eligible=" not in homepage
+    assert "data-ad-slot=" not in homepage
+    assert "adsbygoogle" not in homepage
+    assert "assets/js/ads.js" not in homepage
 
-    assert '<body data-ads-eligible="true">' in homepage
-    assert 'getAttribute("data-ads-eligible") !== "true"' in ads_script
+
+def test_generated_job_detail_templates_are_ad_free():
+    root = Path(__file__).resolve().parents[1]
+    template = (root / "detail_pages.py").read_text(encoding="utf-8")
+    assert "data-ads-eligible" not in template
+    assert "data-ad-slot" not in template
+    assert "adsbygoogle" not in template
+    assert "assets/js/ads.js" not in template
 
 
-def test_listing_ads_wait_for_real_job_cards_and_hide_on_empty_results():
+def test_optional_ads_module_has_no_active_slots_and_fails_closed():
     root = Path(__file__).resolve().parents[1]
     ads_script = (root / "assets" / "js" / "ads.js").read_text(encoding="utf-8")
-
-    assert 'document.querySelector("#jobsGrid")' in ads_script
-    assert 'grid.querySelector(".job-card .trust-official")' in ads_script
-    assert 'new MutationObserver' in ads_script
-    assert 'slots[i].setAttribute("hidden", "hidden")' in ads_script
-
-
-def test_listing_ads_require_an_official_verification_chip():
-    root = Path(__file__).resolve().parents[1]
-    ads_script = (root / "assets" / "js" / "ads.js").read_text(encoding="utf-8")
-    assert 'grid.querySelector(".job-card .trust-official")' in ads_script
-    assert 'data-static-fallback' in (root / "index.html").read_text(encoding="utf-8")
-    frontend_script = (root / "script.js").read_text(encoding="utf-8")
-    assert "static-fallback-warning" in frontend_script
-    assert "verified snapshot remains visible" in frontend_script
+    assert "slots: {}" in ads_script
+    assert "Object.keys(CONFIG.slots)" in ads_script
+    assert "if (!CONFIG.cmpReady) return false;" in ads_script
