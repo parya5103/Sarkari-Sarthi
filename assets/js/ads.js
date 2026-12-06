@@ -1,8 +1,8 @@
 /* GoGo Company - central AdSense integration (Sarkari Sarthi copy).
    Loaded by the Sarkari Sarthi portal page (https://gogocompany.in/sarkari-sarthi/).
-   Listing page: one unit between the category grid and the job
-   listings - never beside job cards, Apply buttons, or within the
-   listings grid. Job detail pages: one unit after the article. Games (/arrowout/, /crystalquest/) never load ads.
+   Listing pages are informational indexes and never request ads.
+   Job detail pages may show one unit after the article only when the
+   record is complete, current and verified against the official authority.
 
    STATUS (2026-11-06):
    1. DONE: publisherId set to the owner-verified ID
@@ -16,10 +16,9 @@
       in the AdSense dashboard - Auto ads need no extra page code.
    3. DONE: /ads.txt exists at the gogocompany.in site root with the
       real publisher ID (managed in the gogo-website repository).
-   4. DONE (2026-11-03): CONFIG.slots filled with the owner-created
-      AdSense units: responsive display 7200569170 on the listing
-      page (sarkari-mid), in-article fluid 4574405834 on job detail
-      pages (sarkari-detail-bottom).
+   4. DONE: the only configured unit is the in-article fluid unit
+      4574405834 on complete, current, official-verified job detail pages.
+      The general listings page has no ad loader, slot or ad request.
    5. CONSENT (updated 2026-11-06): browser language and timezone are NOT
       reliable consent or geolocation signals, so this script no longer
       guesses the visitor's region from them. Ads stay OFF for ALL
@@ -42,7 +41,6 @@
     /* Placement-key -> AdSense unit id map. Set a placement's id to ""
        to disable that single placement without touching page HTML. */
     slots: {
-      "sarkari-mid": "7200569170",           /* listing page: between the category grid and job listings */
       "sarkari-detail-bottom": "4574405834" /* job detail pages: in-article fluid unit, after the article */
     },
     /* Per-slot extra <ins> attributes. The in-article fluid unit
@@ -63,9 +61,8 @@
        geolocation. After cmpReady is true, EEA/UK/CH consent is enforced
        by Google's certified CMP, not by this script. */
     if (!CONFIG.cmpReady) return false;
-    /* Only pages explicitly approved by the post-sync verification policy
-       may request ads. The listing page and complete official-verified job
-       pages receive this marker; incomplete/expired pages do not. */
+    /* Only complete, current, official-verified job detail pages may request ads.
+       The general listings page is explicitly ineligible. */
     if (!document.body || document.body.getAttribute("data-ads-eligible") !== "true") return false;
     return true;
   }
@@ -74,9 +71,9 @@
 
   function hasListingJobCards() {
     var grid = document.querySelector("#jobsGrid");
-    /* Detail pages have no jobs grid; their eligibility is established by
-       the static official-verification policy before publication. */
-    return !grid || !!grid.querySelector(".job-card .trust-official");
+    /* Listing pages are never monetized. Detail pages have no jobs grid;
+       their eligibility is established by the static official-verification policy. */
+    return !grid;
   }
 
   function watchListingContent() {
