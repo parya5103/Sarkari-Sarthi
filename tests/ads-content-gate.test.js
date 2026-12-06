@@ -67,3 +67,54 @@ test("Sarkari listing waits for official cards, hides on empty results and does 
 
   dom.window.close();
 });
+
+test("observes filters when the static verified fallback exists at first paint", async () => {
+  const dom = new JSDOM(`<!doctype html>
+    <html><head>
+      <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-test"></script>
+    </head>
+    <body data-ads-eligible="true">
+      <div id="jobsGrid">
+        <article class="job-card" data-static-fallback="true">
+          <span class="trust-official">Official source</span>
+        </article>
+      </div>
+      <aside class="ad-slot" data-ad-slot="sarkari-mid" hidden>
+        <ins class="adsbygoogle" style="display:block"></ins>
+      </aside>
+    </body></html>`, {
+      runScripts: "dangerously",
+      url: "https://gogocompany.in/sarkari-sarthi/"
+    });
+
+  const push = jest.fn();
+  dom.window.adsbygoogle = { push };
+  const source = fs.readFileSync(ADS_SCRIPT, "utf8").replace("cmpReady: false", "cmpReady: true");
+  const script = dom.window.document.createElement("script");
+  script.textContent = source;
+  dom.window.document.body.appendChild(script);
+  if (dom.window.document.readyState === "loading") {
+    await new Promise(resolve => dom.window.document.addEventListener("DOMContentLoaded", resolve, { once: true }));
+  } else {
+    await tick(dom.window);
+  }
+
+  const grid = dom.window.document.querySelector("#jobsGrid");
+  const slot = dom.window.document.querySelector(".ad-slot");
+  const card = grid.querySelector(".job-card");
+  const ins = slot.querySelector("ins.adsbygoogle");
+  expect(slot.hidden).toBe(false);
+  expect(push).toHaveBeenCalledTimes(1);
+
+  ins.setAttribute("data-adsbygoogle-status", "done");
+  card.remove();
+  await tick(dom.window);
+  expect(slot.hidden).toBe(true);
+
+  grid.appendChild(card);
+  await tick(dom.window);
+  expect(slot.hidden).toBe(false);
+  expect(push).toHaveBeenCalledTimes(1);
+
+  dom.window.close();
+});
