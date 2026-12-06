@@ -1,11 +1,20 @@
 """Tests for static job detail pages and sitemap generation."""
 import os
+from pathlib import Path
 
 from detail_pages import (
     BASE_URL, SITEMAP_FILE, detail_url, job_posting_jsonld,
     render_detail_page, write_detail_pages, is_indexable_detail_job,
 )
 
+
+
+def test_listing_page_is_ad_free():
+    html = (Path(__file__).resolve().parents[1] / 'index.html').read_text(encoding='utf-8')
+    assert 'data-ads-eligible=' not in html
+    assert 'data-ad-slot=' not in html
+    assert 'adsbygoogle.js?client=' not in html
+    assert 'assets/js/ads.js' not in html
 
 def sample_job(job_id='en_sample1', **overrides):
     job = {
@@ -147,10 +156,10 @@ class TestRenderDetailPage:
         assert 'rel="canonical" href="' + detail_url(job['id']) + '"' in page
         assert 'Breadcrumb' in page
         assert 'href="/sarkari-sarthi/"' in page
-        assert 'data-ads-eligible="true"' in page
+        assert 'data-ads-eligible=' not in page
         assert 'adsbygoogle.js?client=' not in page
-        assert 'data-ad-slot="sarkari-detail-bottom"' in page
-        assert '/assets/js/ads.js' in page
+        assert 'data-ad-slot=' not in page
+        assert '/assets/js/ads.js' not in page
 
     def test_secondary_and_thin_records_are_noindex(self):
         secondary = render_detail_page(sample_job(verification_status='secondary_source_only'), [])
@@ -158,9 +167,9 @@ class TestRenderDetailPage:
         assert '<meta name="robots" content="noindex,follow">' in secondary
         assert '<meta name="robots" content="noindex,follow">' in thin
         for page in (secondary, thin):
-            assert 'data-ads-eligible="false"' in page
+            assert 'data-ads-eligible=' not in page
             assert 'adsbygoogle.js?client=' not in page
-            assert 'data-ad-slot="sarkari-detail-bottom"' not in page
+            assert 'data-ad-slot=' not in page
             assert '/assets/js/ads.js' not in page
 
     def test_html_escaped(self):
