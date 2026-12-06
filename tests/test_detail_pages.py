@@ -148,7 +148,7 @@ class TestRenderDetailPage:
         assert 'Breadcrumb' in page
         assert 'href="/sarkari-sarthi/"' in page
         assert 'data-ads-eligible="true"' in page
-        assert 'adsbygoogle.js?client=' in page
+        assert 'adsbygoogle.js?client=' not in page
         assert 'data-ad-slot="sarkari-detail-bottom"' in page
         assert '/assets/js/ads.js' in page
 
