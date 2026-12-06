@@ -64,7 +64,7 @@ class TestIndexableDetailPolicy:
         assert is_indexable_detail_job(sample_job(description_complete=False)) is False
 
     def test_valid_through_must_match_last_date(self):
-        assert is_indexable_detail_job(sample_job(valid_through='29-11-2026')) is False
+        assert is_indexable_detail_job(sample_job(valid_through='29-12-2026')) is False
 
     def test_expired_last_date_is_not_indexable(self):
         job = sample_job(important_dates={'last_date': '27-11-2026'})
@@ -91,9 +91,9 @@ class TestJobPostingJsonld:
         ld = job_posting_jsonld(job, detail_url(job['id']))
         assert ld['@type'] == 'JobPosting'
         assert ld['title'] == job['title']
-        assert ld['validThrough'].startswith('2026-11-30T23:59')
+        assert ld['validThrough'].startswith('2026-12-30T23:59')
         assert ld['hiringOrganization']['name'] == 'SAINIK SCHOOL NAGROTA'
-        assert ld['datePosted'] == '2026-11-02'
+        assert ld['datePosted'] == '2026-12-02'
 
     def test_no_valid_through_without_last_date(self):
         job = sample_job(important_dates={'found_date': '02-12-2026'})
@@ -106,7 +106,7 @@ class TestJobPostingJsonld:
             'application_end_time': '5:00 PM IST',
         })
         ld = job_posting_jsonld(job, detail_url(job['id']))
-        assert ld['validThrough'] == '2026-11-21T17:00:00+05:30'
+        assert ld['validThrough'] == '2026-12-21T17:00:00+05:30'
 
     def test_no_jobposting_without_verified_organization(self):
         job = sample_job(organization=None)
