@@ -146,6 +146,9 @@ jobs:
       env:
         PYTHONUNBUFFERED: 1
 
+    - name: Generate static verified-job fallback for crawlers
+      run: python generate_static_listing.py
+
     - name: Check for new jobs
       id: check_jobs
       run: |
