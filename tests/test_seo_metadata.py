@@ -52,7 +52,9 @@ def test_sarkari_listing_page_explicitly_allows_ads_for_live_job_content():
     ads_script = (root / "assets" / "js" / "ads.js").read_text(encoding="utf-8")
 
     assert '<body data-ads-eligible="true">' in homepage
+    assert "adsbygoogle.js?client=" not in homepage
     assert 'getAttribute("data-ads-eligible") !== "true"' in ads_script
+    assert 'document.createElement("script")' in ads_script
 
 
 def test_listing_ads_wait_for_real_job_cards_and_hide_on_empty_results():
