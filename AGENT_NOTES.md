@@ -143,9 +143,7 @@ honest product User-Agent, no CAPTCHA/login/anti-bot bypass.
 - Placement enable/disable: set a slot id to "" in CONFIG.slots
   (sarkari-mid = 7200569170 display; sarkari-detail-bottom =
   4574405834 in-article fluid + slotAttrs). Do not invent unit ids.
-- Pages carrying the static adsbygoogle loader tag (index.html +
-  detail_pages.py output) are Auto-ads-ready (Anchor/Vignette/In-page/
-  Multiplex are dashboard-only formats; no page code needed).
+- No page may carry a static `adsbygoogle.js` loader tag. The listing and generated detail pages load `assets/js/ads.js`, which injects the AdSense library only after `cmpReady` and the page eligibility checks pass; this also prevents Auto ads from bypassing consent.
 - Do NOT re-introduce browser-language/timezone consent checks.
 
 
