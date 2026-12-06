@@ -12,7 +12,6 @@ function tick(window) {
 test("Sarkari listing waits for official cards, hides on empty results and does not double-push", async () => {
   const dom = new JSDOM(`<!doctype html>
     <html><head>
-      <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-test"></script>
     </head>
     <body data-ads-eligible="true">
       <div id="jobsGrid"></div>
@@ -51,6 +50,7 @@ test("Sarkari listing waits for official cards, hides on empty results and does 
   await tick(dom.window);
 
   expect(slot.hidden).toBe(false);
+  expect(dom.window.document.getElementById("sarkari-adsense-lib")).not.toBeNull();
   expect(ins.getAttribute("data-ad-slot")).toBe("7200569170");
   expect(push).toHaveBeenCalledTimes(1);
 
