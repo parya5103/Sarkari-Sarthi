@@ -257,7 +257,7 @@ def render_detail_page(job, related):
         meta_source = meta_source[:136].rstrip() + '…'
     meta_desc = _esc(meta_source)
 
-    ads_eligible = is_indexable_detail_job(job)
+    indexable = is_indexable_detail_job(job)
     ld = job_posting_jsonld(job, page_url)
     ld_block = ''
     if ld:
@@ -370,13 +370,12 @@ def render_detail_page(job, related):
 <title>''' + meta_title + ''' | Sarkari Sarthi</title>
 <meta name="description" content="''' + meta_desc + '''">
 <link rel="canonical" href="''' + page_url + '''">
-<meta name="robots" content="''' + ('index,follow' if ads_eligible else 'noindex,follow') + '''">
+<meta name="robots" content="''' + ('index,follow' if indexable else 'noindex,follow') + '''">
 <link rel="stylesheet" href="/sarkari-sarthi/style.css">
-<link rel="stylesheet" href="/sarkari-sarthi/assets/css/ads.css">
 
 ''' + ld_block + '''
 </head>
-<body class="dark-mode" data-ads-eligible="''' + ('true' if ads_eligible else 'false') + '''">
+<body class="dark-mode" >
 <header class="header">
 <nav class="navbar"><div class="nav-container">
 <div class="nav-logo"><a href="/sarkari-sarthi/" style="text-decoration:none;color:inherit;">
@@ -408,13 +407,10 @@ def render_detail_page(job, related):
 <p class="job-disclaimer">Sarkari Sarthi is an independent information portal, not a government
 website. Always verify details on the official notification before applying.</p>
 </article>
-''' + ('''<aside class="ad-slot" data-ad-slot="sarkari-detail-bottom" hidden aria-label="Advertisement">
-<p class="ad-label">Advertisement</p>
-<ins class="adsbygoogle" style="display:block"></ins>
-</aside>''' if ads_eligible else '') + '''
+
 ''' + related_block + '''
 </main>
-''' + (ads_eligible and '<script src="/sarkari-sarthi/assets/js/ads.js"></script>' or '') + '''
+'
 </body>
 </html>'''
     return page
