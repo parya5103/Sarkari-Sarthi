@@ -7,13 +7,11 @@
    STATUS (2026-11-06):
    1. DONE: publisherId set to the owner-verified ID
       ca-pub-2895136878543415.
-   2. DONE: the exact AdSense loader tag is included directly in the
-      <head> of the portal page and only complete, current, official-verified
-      job detail pages. Ineligible detail pages omit the loader, ad slot and
-      ad script entirely. This script detects the loader and never duplicates it.
-      Eligible pages are also ready for Auto ads (Anchor / Vignette /
-      In-page / Multiplex) once those formats are enabled by the owner
-      in the AdSense dashboard - Auto ads need no extra page code.
+   2. SAFETY: no portal or generated detail page includes a static AdSense
+      loader tag. This script injects the library only after adsAllowed()
+      confirms publisher configuration, cmpReady and page eligibility.
+      The loader (including Auto ads) therefore cannot bypass the consent gate.
+      Ineligible detail pages still omit the ad slot and this script entirely.
    3. DONE: /ads.txt exists at the gogocompany.in site root with the
       real publisher ID (managed in the gogo-website repository).
    4. DONE (2026-11-03): CONFIG.slots filled with the owner-created
