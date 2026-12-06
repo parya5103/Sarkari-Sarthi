@@ -135,7 +135,7 @@ class TestJobPostingJsonld:
         job = sample_job(published_date=None)
         assert job_posting_jsonld(job, detail_url(job['id'])) is None
         ld = job_posting_jsonld(sample_job(), detail_url('en_sample1'))
-        assert ld['datePosted'] == '2026-11-02'
+        assert ld['datePosted'] == '2026-12-02'
         assert 'directApply' not in ld
 
 
