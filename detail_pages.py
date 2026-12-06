@@ -373,7 +373,7 @@ def render_detail_page(job, related):
 <meta name="robots" content="''' + ('index,follow' if ads_eligible else 'noindex,follow') + '''">
 <link rel="stylesheet" href="/sarkari-sarthi/style.css">
 <link rel="stylesheet" href="/sarkari-sarthi/assets/css/ads.css">
-''' + (ads_eligible and '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2895136878543415" crossorigin="anonymous"></script>' or '') + '''
+
 ''' + ld_block + '''
 </head>
 <body class="dark-mode" data-ads-eligible="''' + ('true' if ads_eligible else 'false') + '''">

@@ -1,3 +1,24 @@
+test("does not inject the AdSense library while CMP readiness is false", async () => {
+  const dom = new JSDOM(`<!doctype html>
+    <html><head></head>
+    <body data-ads-eligible="true">
+      <div id="jobsGrid"><article class="job-card"><span class="trust-official">Official source</span></article></div>
+      <aside class="ad-slot" data-ad-slot="sarkari-mid" hidden><ins class="adsbygoogle"></ins></aside>
+    </body></html>`, {
+      runScripts: "dangerously",
+      url: "https://gogocompany.in/sarkari-sarthi/"
+    });
+  const push = jest.fn();
+  dom.window.adsbygoogle = { push };
+  const script = dom.window.document.createElement("script");
+  script.textContent = fs.readFileSync(ADS_SCRIPT, "utf8");
+  dom.window.document.body.appendChild(script);
+  await tick(dom.window);
+  expect(dom.window.document.querySelector('script[src*="adsbygoogle.js?client="]')).toBeNull();
+  expect(push).not.toHaveBeenCalled();
+  dom.window.close();
+});
+
 /** @jest-environment node */
 const fs = require("fs");
 const path = require("path");

@@ -33,6 +33,7 @@ source-permission table and CI gotchas. This file is the audited summary; keep b
   getRecordTimestamp-based sorting. ads.js is fail-closed (cmpReady) with slots sarkari-mid and
   sarkari-detail-bottom (fluid). gogo-notifications.js (root) is the GoGo Central push
   module with apiBase + VAPID configured; firebase-messaging-sw.js supports opt-in.
+- AdSense loader safety: no static `adsbygoogle.js` script tag is emitted in the listing page or generated job detail pages. `assets/js/ads.js` injects it only after `cmpReady` and page-eligibility checks pass; the consent gate also controls Auto ads.
 - admin.html + admin.js are a READ-ONLY manifest viewer (real admin edits happen via GitHub
   web UI / Actions; the old fake client-side password auth was removed on purpose as
   security debt cleanup). Do not reintroduce client-side credential gates.
