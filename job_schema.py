@@ -462,6 +462,12 @@ def deduplicate_jobs_by_id(jobs, now=None):
             for ref in record.get('source_refs') or []:
                 if ref not in refs:
                     refs.append(ref)
+            source_ref = {
+                'source': record.get('source') or None,
+                'url': record.get('url') or None,
+            }
+            if (source_ref['source'] or source_ref['url']) and source_ref not in refs:
+                refs.append(source_ref)
         if refs:
             merged['source_refs'] = refs
 
