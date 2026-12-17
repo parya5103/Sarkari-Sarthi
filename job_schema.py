@@ -448,7 +448,15 @@ def deduplicate_jobs_by_id(jobs, now=None):
         else:
             preferred, other = current, job
 
-        merged, _ = merge_job(preferred, other, now=now)
+        preferred_rank = _job_deduplication_rank(preferred)
+        other_rank = _job_deduplication_rank(other)
+        if other_rank[0] < preferred_rank[0]:
+            # A secondary row may contribute attribution, but it must not
+            # fill official facts or extend a verified deadline.
+            merged = dict(preferred)
+        else:
+            merged, _ = merge_job(preferred, other, now=now)
+
         refs = []
         for record in (preferred, other, merged):
             for ref in record.get('source_refs') or []:
