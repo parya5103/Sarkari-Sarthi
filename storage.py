@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 import re
 
-from job_schema import normalize_job
+from job_schema import deduplicate_jobs_by_id, normalize_job
 
 logger = logging.getLogger(__name__)
 
@@ -138,10 +138,10 @@ def save_jobs_to_files(jobs):
     """Save jobs to individual JSON files."""
     saved_count = 0
     if not jobs:
-        logger.info("No new jobs to save to individual files.")
+        logger.info("No job records to save to individual files.")
         return 0
 
-    logger.info(f"\n💾 Saving {len(jobs)} new jobs to individual files in '{JOB_DIR}'...")
+    logger.info(f"\n💾 Saving {len(jobs)} job records to individual files in '{JOB_DIR}'...")
     os.makedirs(JOB_DIR, exist_ok=True)
 
     for i, job in enumerate(jobs, 1):
@@ -250,6 +250,29 @@ def refresh_job_statuses():
     logger.info("\n🧹 Refreshing job statuses (verified last_date only)...")
     manifest = load_manifest()
     jobs_in_manifest = manifest.get('jobs', [])
+
+    # The manifest can receive the same stable ID from both an official
+    # source and a secondary aggregator. Keep the strongest official record
+    # and rewrite its per-job file so all consumers see the same facts.
+    id_counts = {}
+    for job_entry in jobs_in_manifest:
+        if isinstance(job_entry, dict):
+            job_id = str(job_entry.get('id') or '').strip()
+            if job_id:
+                id_counts[job_id] = id_counts.get(job_id, 0) + 1
+    duplicate_ids = {job_id for job_id, count in id_counts.items() if count > 1}
+    if duplicate_ids:
+        jobs_in_manifest = deduplicate_jobs_by_id(jobs_in_manifest)
+        manifest['jobs'] = jobs_in_manifest
+        canonical_duplicate_records = [
+            job for job in jobs_in_manifest
+            if str(job.get('id') or '').strip() in duplicate_ids
+        ]
+        save_jobs_to_files(canonical_duplicate_records)
+        logger.warning(
+            f"🧹 Deduplicated {len(duplicate_ids)} repeated job ID(s) "
+            "using official-source evidence and synchronized their job files."
+        )
 
     if not jobs_in_manifest:
         manifest['total_jobs'] = 0
