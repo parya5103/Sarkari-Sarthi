@@ -500,6 +500,59 @@ class TestStorageStatusRefresh:
         monkeypatch.setattr(storage, 'BACKUP_DIR', str(job_dir / 'backup'))
         return job_dir
 
+    def test_duplicate_id_refresh_keeps_official_record_and_syncs_job_file(self, tmp_path, monkeypatch):
+        job_dir = self._use_tmp_job_dir(tmp_path, monkeypatch)
+        last_date = (date.today() + timedelta(days=20)).strftime('%d-%m-%Y')
+        official = base_job()
+        official.update({
+            'id': 'igib_duplicate',
+            'title': 'CSIR-IGIB Technician Recruitment 2026',
+            'source': 'recruitment.igib.res.in',
+            'url': 'https://recruitment.igib.res.in/announcements/notice',
+            'official_notification_url': 'https://www.igib.res.in/adv/Technician_1_Final_Advertisement.pdf',
+            'official_application_url': 'https://recruitment.igib.res.in/',
+            'organization': 'CSIR-IGIB',
+            'description': 'CSIR-IGIB invites applications for eight Technician posts. ' * 8,
+            'description_complete': True,
+            'vacancies': 8,
+            'qualification': '10th pass with Science and relevant trade certificate',
+            'important_dates': {'last_date': last_date},
+            'valid_through': last_date,
+            'published_date': date.today().strftime('%d-%m-%Y'),
+            'employment_type': 'FULL_TIME',
+            'location': {'addressCountry': 'IN'},
+        })
+        secondary = private_job()
+        secondary.update({
+            'id': 'igib_duplicate',
+            'title': 'CSIR IGIB Technician Recruitment 2026',
+            'source': 'allgovernmentjobs.in',
+            'url': 'https://allgovernmentjobs.in/csir-igib-notification',
+        })
+
+        # Simulate the secondary scrape having overwritten the individual file.
+        storage.save_jobs_to_files([secondary])
+        storage.save_manifest({'jobs': [official, secondary]})
+
+        storage.refresh_job_statuses()
+
+        manifest = storage.load_manifest()
+        assert len(manifest['jobs']) == 1
+        canonical = manifest['jobs'][0]
+        assert canonical['verification_status'] == 'official_verified'
+        assert canonical['official_notification_url'] == official['official_notification_url']
+        assert manifest['total_jobs'] == 1
+        assert manifest['active_jobs'] == 1
+        assert manifest['expired_jobs'] == 0
+
+        job_file = json.loads((job_dir / 'igib_duplicate.json').read_text(encoding='utf-8'))
+        assert job_file['verification_status'] == 'official_verified'
+        assert job_file['official_notification_url'] == official['official_notification_url']
+        assert any(
+            ref.get('url') == secondary['url']
+            for ref in job_file.get('source_refs', [])
+        )
+
     def test_expired_kept_with_status_counters_consistent(self, tmp_path, monkeypatch):
         job_dir = self._use_tmp_job_dir(tmp_path, monkeypatch)
         active = {
