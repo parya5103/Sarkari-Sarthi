@@ -385,6 +385,91 @@ def merge_job(existing, incoming, now=None):
     return merged, filled
 
 
+def _job_deduplication_rank(job):
+    """Rank duplicate records by official evidence, then lifecycle and completeness."""
+    official_fields = (
+        'official_notification_url',
+        'official_application_url',
+        'official_website',
+    )
+    has_official_field = any(is_official_url(job.get(field)) for field in official_fields)
+    has_official_source = _source_is_official(job)
+    has_official_link = _any_official_link(job)
+
+    if has_official_field or has_official_source:
+        evidence_rank = 3
+    elif has_official_link:
+        evidence_rank = 2
+    elif str(job.get('verification_status') or '') == 'secondary_source_only':
+        evidence_rank = 1
+    else:
+        evidence_rank = 0
+
+    status = str(job.get('status') or '').lower()
+    lifecycle_rank = 2 if status == 'cancelled' else 1 if status == 'expired' else 0
+    completeness_fields = (
+        'title', 'job_title', 'organization', 'description', 'qualification',
+        'vacancies', 'age_limit', 'salary', 'application_fee',
+        'official_notification_url', 'official_application_url',
+        'published_date', 'valid_through', 'location',
+    )
+    completeness = sum(bool(job.get(field)) for field in completeness_fields)
+    return evidence_rank, lifecycle_rank, completeness
+
+
+def deduplicate_jobs_by_id(jobs, now=None):
+    """Collapse duplicate IDs, preferring official-backed and more complete records.
+
+    The first-seen position is retained for stable ordering. The preferred
+    record is used as the merge base, so a later secondary scrape cannot
+    replace official facts. All source_refs and links are preserved.
+    """
+    result = []
+    positions = {}
+
+    for raw_job in jobs or []:
+        if not isinstance(raw_job, dict):
+            raise ValueError('deduplicate_jobs_by_id expects dictionary job records')
+        job = dict(raw_job)
+        job_id = str(job.get('id') or '').strip()
+        if not job_id:
+            result.append(job)
+            continue
+
+        if job_id not in positions:
+            positions[job_id] = len(result)
+            result.append(job)
+            continue
+
+        index = positions[job_id]
+        current = result[index]
+        if _job_deduplication_rank(job) > _job_deduplication_rank(current):
+            preferred, other = job, current
+        else:
+            preferred, other = current, job
+
+        merged, _ = merge_job(preferred, other, now=now)
+        refs = []
+        for record in (preferred, other, merged):
+            for ref in record.get('source_refs') or []:
+                if ref not in refs:
+                    refs.append(ref)
+        if refs:
+            merged['source_refs'] = refs
+
+        links = []
+        for record in (preferred, other, merged):
+            for link in record.get('links') or []:
+                if link and link not in links:
+                    links.append(link)
+        if links:
+            merged['links'] = links
+
+        result[index] = normalize_job(merged, now=now)
+
+    return result
+
+
 NOTIFICATION_WINDOW_HOURS = 36
 NOTIFICATION_CAP = 25
 
