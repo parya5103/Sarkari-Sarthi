@@ -477,6 +477,7 @@ class TestDeduplicateJobsById:
             assert result[0]['verification_status'] == 'official_verified'
             assert result[0]['official_notification_url'] == official['official_notification_url']
             assert result[0]['official_application_url'] == official['official_application_url']
+            assert result[0]['last_verified'] == official['last_verified'], 'a secondary duplicate must not refresh official verification time'
             assert any(ref.get('url') == secondary['url'] for ref in result[0].get('source_refs', []))
 
     def test_different_ids_are_not_merged(self):
