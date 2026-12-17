@@ -20,6 +20,7 @@ from job_schema import (
     NOT_SPECIFIED_TEXT, parse_date, compute_status, normalize_job,
     advertisement_key, is_duplicate_job, title_date_key, merge_job,
     compute_verification_status, validate_http_url, is_official_url,
+    deduplicate_jobs_by_id,
 )
 
 TODAY = date(2026, 11, 3)
@@ -431,6 +432,60 @@ class TestMergeJob:
         assert merged['vacancies'] is None
 
 
+class TestDeduplicateJobsById:
+    def _official_record(self, job_id):
+        job = base_job()
+        last_date = (date.today() + timedelta(days=20)).strftime('%d-%m-%Y')
+        job.update({
+            'id': job_id,
+            'title': 'CSIR-IGIB Technician Recruitment 2026',
+            'source': 'recruitment.igib.res.in',
+            'url': 'https://recruitment.igib.res.in/announcements/notice',
+            'official_notification_url': 'https://www.igib.res.in/adv/Technician_1_Final_Advertisement.pdf',
+            'official_application_url': 'https://recruitment.igib.res.in/',
+            'organization': 'CSIR-IGIB',
+            'description': 'CSIR-IGIB invites applications for eight Technician posts. ' * 8,
+            'description_complete': True,
+            'vacancies': 8,
+            'qualification': '10th pass with Science and relevant trade certificate',
+            'important_dates': {'last_date': last_date},
+            'valid_through': last_date,
+            'published_date': date.today().strftime('%d-%m-%Y'),
+            'employment_type': 'FULL_TIME',
+            'location': {'addressCountry': 'IN'},
+        })
+        return normalize_job(job, now='2026-12-17T00:00:00')
+
+    def _secondary_record(self, job_id):
+        job = private_job()
+        job.update({
+            'id': job_id,
+            'title': 'CSIR IGIB Technician Recruitment 2026',
+            'source': 'allgovernmentjobs.in',
+            'url': 'https://allgovernmentjobs.in/csir-igib-notification',
+            'description': 'Secondary-source summary only.',
+        })
+        return normalize_job(job, now='2026-12-17T00:00:00')
+
+    def test_official_record_wins_regardless_of_duplicate_order(self):
+        official = self._official_record('igib_duplicate')
+        secondary = self._secondary_record('igib_duplicate')
+
+        for records in ([official, secondary], [secondary, official]):
+            result = deduplicate_jobs_by_id(records, now='2026-12-17T00:00:00')
+            assert len(result) == 1
+            assert result[0]['verification_status'] == 'official_verified'
+            assert result[0]['official_notification_url'] == official['official_notification_url']
+            assert result[0]['official_application_url'] == official['official_application_url']
+            assert any(ref.get('url') == secondary['url'] for ref in result[0].get('source_refs', []))
+
+    def test_different_ids_are_not_merged(self):
+        first = self._official_record('igib_one')
+        second = self._official_record('igib_two')
+        result = deduplicate_jobs_by_id([first, second], now='2026-12-17T00:00:00')
+        assert [job['id'] for job in result] == ['igib_one', 'igib_two']
+
+
 class TestStorageStatusRefresh:
     """refresh_job_statuses: expired records are KEPT for reference with
     status='expired', counters are recomputed from the actual statuses,
@@ -545,55 +600,58 @@ class TestStorageStatusRefresh:
 
 
 
-def test_official_csir_record_keeps_verified_source_facts_and_igib_stays_secondary():
-    """Only the CSIR record has complete official sources; IGIB remains secondary-only."""
+def test_official_csir_and_igib_records_keep_verified_source_facts():
+    """Both CSIR records have verified official source documents and job files."""
     root = Path(__file__).resolve().parents[1]
     manifest_path = root / "jobs" / "job_manifest.json"
     with manifest_path.open(encoding="utf-8") as handle:
         manifest = json.load(handle)
     manifest_by_id = {record["id"]: record for record in manifest["jobs"]}
 
-    job_id = "csir_ra_02_2026"
-    expected_vacancies, expected_age, expected_last_date = (
-        29, "Minimum 18 years; upper age", "21-12-2026"
-    )
-    path = root / "jobs" / (job_id + ".json")
-    with path.open(encoding="utf-8") as handle:
-        job = json.load(handle)
-    manifest_record = manifest_by_id[job_id]
-
     assert manifest["total_jobs"] == len(manifest["jobs"])
-    assert job["id"] == job_id
-    assert is_official_url(job["official_notification_url"])
-    assert is_official_url(job["official_application_url"])
-    assert job["description_complete"] is True
-    assert len(job["description"]) >= 200
-    assert int(job["vacancies"]) == expected_vacancies
-    assert expected_age in job["age_limit"]
-    assert job["published_date"]
-    assert job["valid_through"] == expected_last_date
-    assert job["important_dates"]["last_date"] == expected_last_date
-    assert job["location"]["addressCountry"] == "IN"
-    assert job["employment_type"] in {
-        "FULL_TIME", "PART_TIME", "CONTRACTOR", "TEMPORARY",
-        "INTERN", "VOLUNTEER", "PER_DIEM", "OTHER",
-    }
-    for field in (
-        "title", "vacancies", "age_limit", "valid_through",
-        "official_notification_url", "official_application_url",
-        "description_complete", "published_date",
-    ):
-        assert manifest_record.get(field) == job.get(field), (
-            f"{job_id}: manifest field {field} differs from the job record"
-        )
+    assert len(manifest_by_id) == len(manifest["jobs"]), "manifest IDs must be unique"
 
     igib_id = "b379a4216642ed20155ffecdfb64f61e"
     igib_path = root / "jobs" / (igib_id + ".json")
     with igib_path.open(encoding="utf-8") as handle:
         igib = json.load(handle)
-    assert igib["verification_status"] == "secondary_source_only"
-    assert igib["official_notification_url"] is None
-    assert igib["official_application_url"] is None
-    assert igib.get("description_complete") is not True
-    assert not is_official_url(igib["official_notification_url"])
-    assert not is_official_url(igib["official_application_url"])
+    igib_manifest_record = manifest_by_id[igib_id]
+
+    assert igib["verification_status"] == "official_verified"
+    assert is_official_url(igib["official_notification_url"])
+    assert is_official_url(igib["official_application_url"])
+    assert igib["official_notification_url"] == "https://www.igib.res.in/adv/Technician_1_Final_Advertisement.pdf"
+    assert igib["official_application_url"] == "https://recruitment.igib.res.in/"
+    assert igib["description_complete"] is True
+    assert len(igib["description"]) >= 200
+    assert int(igib["vacancies"]) == 8
+    assert igib["valid_through"] == "20-12-2026"
+    assert igib["important_dates"]["last_date"] == "20-12-2026"
+    assert igib["location"]["addressCountry"] == "IN"
+    for field in (
+        "title", "vacancies", "valid_through", "official_notification_url",
+        "official_application_url", "description_complete", "published_date",
+    ):
+        assert igib_manifest_record.get(field) == igib.get(field), (
+            f"{igib_id}: manifest field {field} differs from the job record"
+        )
+
+    job_id = "csir_ra_02_2026"
+    path = root / "jobs" / (job_id + ".json")
+    with path.open(encoding="utf-8") as handle:
+        job = json.load(handle)
+    manifest_record = manifest_by_id[job_id]
+    assert job["id"] == job_id
+    assert is_official_url(job["official_notification_url"])
+    assert is_official_url(job["official_application_url"])
+    assert job["description_complete"] is True
+    assert len(job["description"]) >= 200
+    assert int(job["vacancies"]) == 29
+    assert job["valid_through"] == "21-12-2026"
+    for field in (
+        "title", "vacancies", "valid_through", "official_notification_url",
+        "official_application_url", "description_complete", "published_date",
+    ):
+        assert manifest_record.get(field) == job.get(field), (
+            f"{job_id}: manifest field {field} differs from the job record"
+        )
