@@ -205,8 +205,9 @@ jobs:
           requirements.txt
           README.md
 
-    - name: Send GoGo Central push for newly published jobs
+    - name: Send GoGo Central push for newly published jobs (best effort)
       if: steps.check_jobs.outputs.new_jobs == 'true' && success()
+      continue-on-error: true
       env:
         CENTRAL_API: https://gogo-central-backend.onrender.com
       run: |
@@ -225,16 +226,18 @@ jobs:
 
     # Job alerts fire only AFTER the deploy step succeeded: no notification
     # can claim success before the site is actually updated.
-    - name: Send Telegram notification for new jobs
+    - name: Send Telegram notification for new jobs (best effort)
       if: steps.check_jobs.outputs.new_jobs == 'true' && success()
+      continue-on-error: true
       run: python telegram_notifier.py
       env:
         TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         TELEGRAM_GROUP_CHAT_ID: ${{ secrets.TELEGRAM_GROUP_CHAT_ID }}
         PYTHONUNBUFFERED: 1
 
-    - name: Send WhatsApp notification for new jobs
+    - name: Send WhatsApp notification for new jobs (best effort)
       if: steps.check_jobs.outputs.new_jobs == 'true' && success()
+      continue-on-error: true
       run: python whatsapp_notifier.py
       env:
         WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
@@ -242,16 +245,18 @@ jobs:
         WHATSAPP_RECIPIENT_ID: ${{ secrets.WHATSAPP_RECIPIENT_ID }}
         PYTHONUNBUFFERED: 1
 
-    - name: Send deployment notification
+    - name: Send deployment notification (best effort)
       if: github.ref == 'refs/heads/main' && success()
+      continue-on-error: true
       run: |
         curl -sS --connect-timeout 10 --max-time 20 -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
           -d chat_id="${{ secrets.TELEGRAM_GROUP_CHAT_ID }}" \
           -d parse_mode="Markdown" \
           -d text="*🛠️ System Update*%0A✅ SarkariSarthi 2.0 successfully updated and deployed!%0A📊 *Total Jobs:* ${{ steps.check_jobs.outputs.job_count }}%0A🔗 *Visit:* [SarkariSarthi 2.0](https://gogocompany.in/sarkari-sarthi/)"
 
-    - name: Send failure notification
+    - name: Send failure notification (best effort)
       if: failure()
+      continue-on-error: true
       run: |
         curl -sS --connect-timeout 10 --max-time 20 -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
           -d chat_id="${{ secrets.TELEGRAM_GROUP_CHAT_ID }}" \
@@ -274,8 +279,9 @@ jobs:
             exit 1
           fi
 
-      - name: Send health check failure notification
+      - name: Send health check failure notification (best effort)
         if: failure()
+        continue-on-error: true
         run: |
           curl -sS --connect-timeout 10 --max-time 20 -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
             -d chat_id="${{ secrets.TELEGRAM_GROUP_CHAT_ID }}" \
