@@ -1,6 +1,6 @@
 # Sarkari Sarthi daily source report
 
-Run started: 2026-12-23T03:32:49
+Run started: 2026-12-23T17:31:58
 
 ## Run totals
 
@@ -8,29 +8,29 @@ Run started: 2026-12-23T03:32:49
 - duplicates: 0
 - expired now: 138
 - merged: 0
-- new jobs: 8
-- raw candidates: 8
+- new jobs: 5
+- raw candidates: 5
 - rejected unsafe ids: 0
 
 ## Sources
 
 | Source | Status | Duration | Found | New | Dup | Merged | Errors | Notes |
 |---|---|---|---|---|---|---|---|---|
-| allgovernmentjobs.in | ok | 3.81 | 8 | 8 |  |  |  |  |
-| bharatsarkarijob.com | no-jobs | 3.2 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
+| allgovernmentjobs.in | ok | 4.19 | 5 | 5 |  |  |  |  |
+| bharatsarkarijob.com | no-jobs | 3.93 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
 | employmentnews.gov.in | parse-error |  | 0 |  |  |  | 1 | listing fetched but no parseable rows; check for an empty feed or markup change |
-| www.freejobalert.com | no-jobs | 2.88 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
-| www.fresherslive.com | fetch-failed | 8.66 | 0 |  |  |  |  | listing page unreachable or blocked |
-| www.freshersnow.com | no-jobs | 4.13 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
-| www.freshersworld.com | fetch-failed | 8.66 | 0 |  |  |  |  | listing page unreachable or blocked |
-| www.jobriya.com | no-jobs | 4.96 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
-| www.jobsarkari.com | fetch-failed | 2.9 | 0 |  |  |  |  | listing page unreachable or blocked |
-| www.mysarkarinaukri.com | fetch-failed | 9.66 | 0 |  |  |  |  | listing page unreachable or blocked |
-| www.rojgarresult.com | no-jobs | 4.3 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
-| www.sarkari-naukri.info | fetch-failed | 10.47 | 0 |  |  |  |  | listing page unreachable or blocked |
-| www.sarkariexam.com | no-jobs | 2.91 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
-| www.sarkarinaukri.com | no-jobs | 2.91 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
-| www.sarkarinaukridaily.in | no-jobs | 2.38 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
+| www.freejobalert.com | no-jobs | 3.7 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
+| www.fresherslive.com | fetch-failed | 10.16 | 0 |  |  |  |  | listing page unreachable or blocked |
+| www.freshersnow.com | no-jobs | 6.06 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
+| www.freshersworld.com | fetch-failed | 9.74 | 0 |  |  |  |  | listing page unreachable or blocked |
+| www.jobriya.com | no-jobs | 4.95 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
+| www.jobsarkari.com | fetch-failed | 3.55 | 0 |  |  |  |  | listing page unreachable or blocked |
+| www.mysarkarinaukri.com | fetch-failed | 10.09 | 0 |  |  |  |  | listing page unreachable or blocked |
+| www.rojgarresult.com | no-jobs | 5.31 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
+| www.sarkari-naukri.info | fetch-failed | 10.19 | 0 |  |  |  |  | listing page unreachable or blocked |
+| www.sarkariexam.com | no-jobs | 3.18 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
+| www.sarkarinaukri.com | no-jobs | 3.76 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
+| www.sarkarinaukridaily.in | no-jobs | 3.46 | 0 |  |  |  |  | listing fetched but no vacancy links parsed |
 
 ## Needs attention
 
