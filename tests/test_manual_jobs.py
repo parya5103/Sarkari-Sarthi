@@ -4,7 +4,7 @@ import pytest
 from datetime import date
 
 import detail_pages
-from detail_pages import is_indexable_detail_job
+from detail_pages import detail_url, is_indexable_detail_job, job_posting_jsonld
 from job_schema import normalize_job
 from manual_jobs import load_manual_official_jobs
 
@@ -21,6 +21,12 @@ def test_loads_curated_ipa_job_as_official_and_indexable(monkeypatch):
     assert normalized["official_application_url"].startswith("https://ipa.org.in/recruitment-view/")
     assert normalized["application_portal_url"] == "https://jobapply.in/IPA2026ALHW/"
     assert is_indexable_detail_job(normalized) is True
+    ld = job_posting_jsonld(normalized, detail_url(normalized['id']))
+    assert ld['@type'] == 'JobPosting'
+    assert ld['datePosted'] == '2026-11-27'
+    assert ld['validThrough'].startswith('2027-01-07T23:59')
+    assert ld['jobLocation']['address']['addressCountry'] == 'IN'
+    assert 'Andaman and Nicobar Islands' in ld['jobLocation']['address']['addressRegion']
 
 
 def test_rejects_manual_record_without_verified_official_notification(tmp_path):
