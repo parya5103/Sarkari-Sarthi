@@ -161,6 +161,12 @@ class TestJobPostingJsonld:
 
 
 class TestRenderDetailPage:
+    def test_reviewed_employment_type_label_overrides_generic_other(self):
+        job = sample_job(employment_type='OTHER', employment_type_label='Permanent (Group B, Non-Gazetted)')
+        page = render_detail_page(job, [])
+        assert 'Permanent (Group B, Non-Gazetted)' in page
+        assert 'Not specified in official notification' not in page
+
     def test_reviewed_application_portal_link_is_rendered(self):
         job = sample_job(manual_verified=True, application_portal_url='https://jobapply.in/IPA2026ALHW/')
         page = render_detail_page(job, [])
