@@ -63,6 +63,7 @@ OPTIONAL_TEXT_FIELDS = (
     'qualification', 'minimum_qualification', 'age_limit',
     'age_min', 'age_max', 'age_relaxation', 'salary', 'pay_scale',
     'application_fee', 'selection_process', 'employment_type',
+    'employment_type_label',
     'official_notification_url', 'official_application_url',
     'official_website', 'description_summary', 'published_date',
 )
