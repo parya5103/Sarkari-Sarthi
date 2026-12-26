@@ -724,3 +724,20 @@ def test_official_csir_and_igib_records_keep_verified_source_facts():
         assert manifest_record.get(field) == job.get(field), (
             f"{job_id}: manifest field {field} differs from the job record"
         )
+
+
+    def test_merge_preserves_reviewed_employment_type_label_from_manual_source(self):
+        existing = normalize_job({
+            **private_job(),
+            'employment_type': 'OTHER',
+            'employment_type_label': None,
+        })
+        incoming = {
+            'source': 'ipa.org.in',
+            'url': 'https://ipa.org.in/recruitment-view/87/je-civil-20-posts-je-mechanical-08-posts',
+            'employment_type': 'OTHER',
+            'employment_type_label': 'Permanent (Group B, Non-Gazetted)',
+        }
+        merged, filled = merge_job(existing, incoming, now='2026-12-26T00:00:00+05:30')
+        assert merged['employment_type_label'] == 'Permanent (Group B, Non-Gazetted)'
+        assert filled >= 1

@@ -307,7 +307,11 @@ def render_detail_page(job, related):
     if job.get('selection_process'):
         rows.append(_info_row('Selection Process', job['selection_process']))
     employment_type = str(job.get('employment_type') or '').strip()
-    if employment_type:
+    reviewed_employment_label = str(job.get('employment_type_label') or '').strip()
+    if reviewed_employment_label:
+        employment_label = reviewed_employment_label
+        rows.append(_info_row('Employment Type', employment_label))
+    elif employment_type:
         employment_label = NOT_SPECIFIED if employment_type.upper() == 'OTHER' else employment_type.replace('_', ' ').title()
         rows.append(_info_row('Employment Type', employment_label))
     if job.get('age_limit'):
