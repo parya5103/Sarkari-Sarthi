@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 import storage
+import job_schema
 from job_schema import (
     NOT_SPECIFIED_TEXT, parse_date, compute_status, normalize_job,
     advertisement_key, is_duplicate_job, title_date_key, merge_job,
@@ -108,6 +109,13 @@ class TestComputeStatus:
         del job['important_dates']
         job['last_date'] = '01-11-2026'
         assert compute_status(job, TODAY) == 'expired'
+
+
+    def test_default_status_date_uses_india_timezone(self, monkeypatch):
+        monkeypatch.setattr(job_schema, 'india_today', lambda: date(2026, 11, 4))
+        job = base_job()
+        job['important_dates'] = {'last_date': '03-11-2026'}
+        assert compute_status(job) == 'expired'
 
 
 class TestUrlValidation:
@@ -207,6 +215,13 @@ class TestVerificationStatus:
         job['last_verified'] = '2026-09-01T00:00:00'
         # No verified last date and not re-checked for > 30 days.
         assert compute_verification_status(job, TODAY) == 'needs_review'
+
+    def test_default_staleness_date_uses_india_timezone(self, monkeypatch):
+        monkeypatch.setattr(job_schema, 'india_today', lambda: date(2026, 11, 4))
+        job = private_job()
+        job['scraped_at'] = '2026-10-01T00:00:00'
+        job['last_verified'] = '2026-10-01T00:00:00'
+        assert compute_verification_status(job) == 'needs_review'
 
     def test_fresh_unknown_last_date_is_not_flagged(self):
         job = private_job()
