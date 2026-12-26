@@ -1,13 +1,16 @@
 import json
 
 import pytest
+from datetime import date
 
+import detail_pages
+from detail_pages import is_indexable_detail_job
 from job_schema import normalize_job
-from job_indexing_policy import is_indexable_job
 from manual_jobs import load_manual_official_jobs
 
 
-def test_loads_curated_ipa_job_as_official_but_not_indexable():
+def test_loads_curated_ipa_job_as_official_and_indexable(monkeypatch):
+    monkeypatch.setattr(detail_pages, 'india_today', lambda: date(2026, 12, 26))
     jobs = load_manual_official_jobs()
     ipa = next(job for job in jobs if job["id"] == "ipa_alhw_je_2026")
     normalized = normalize_job(ipa)
@@ -15,8 +18,9 @@ def test_loads_curated_ipa_job_as_official_but_not_indexable():
     assert normalized["status"] == "active"
     assert normalized["important_dates"]["last_date"] == "07-01-2027"
     assert normalized["vacancies"] == "28"
-    assert normalized["official_application_url"] is None
-    assert is_indexable_job(normalized) is False
+    assert normalized["official_application_url"].startswith("https://ipa.org.in/recruitment-view/")
+    assert normalized["application_portal_url"] == "https://jobapply.in/IPA2026ALHW/"
+    assert is_indexable_detail_job(normalized) is True
 
 
 def test_rejects_manual_record_without_verified_official_notification(tmp_path):
