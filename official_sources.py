@@ -10,11 +10,10 @@ Only official recruitment listings are automated here. Every adapter:
 
 Automated now:
 - Employment News (employmentnews.gov.in), the official Government of
-  India weekly. Its AllJobs listing publishes, per row: issued date,
-  organisation, post, method of appointment and last date. Both date
-  columns actually carry DD/MM/YYYY values (the issued-date header
-  says MM/DD/YYYY, but live rows like 31/08/2026 prove day-first).
-  Those five verified values become the job record.
+  India weekly. The current Home.aspx job-highlights table publishes
+  organisation, post, method of appointment and last date; the legacy
+  AllJobs five-column layout is also supported. Highlights rows do not
+  publish an issued date, so the adapter never infers one.
 
 NOT automated (deliberately): SSC, UPSC, IBPS, MPESB. UPSC requires
 JavaScript to render, and IBPS/MPESB/SSC sit behind anti-bot walls
