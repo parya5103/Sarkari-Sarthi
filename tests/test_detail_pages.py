@@ -2,6 +2,9 @@
 import os
 from pathlib import Path
 
+import detail_pages
+from datetime import date
+
 from detail_pages import (
     BASE_URL, SITEMAP_FILE, detail_url, job_posting_jsonld,
     render_detail_page, write_detail_pages, is_indexable_detail_job,
@@ -51,6 +54,15 @@ def sample_job(job_id='en_sample1', **overrides):
 
 
 class TestIndexableDetailPolicy:
+    def test_indexability_uses_india_local_date(self, monkeypatch):
+        monkeypatch.setattr(detail_pages, 'india_today', lambda: date(2026, 12, 26))
+        job = sample_job(
+            important_dates={'last_date': '07-01-2027', 'found_date': '27-11-2026'},
+            valid_through='07-01-2027',
+            published_date='27-11-2026',
+        )
+        assert is_indexable_detail_job(job) is True
+
     def test_only_substantial_officially_backed_details_are_indexable(self):
         assert is_indexable_detail_job(sample_job()) is True
 
@@ -149,6 +161,12 @@ class TestJobPostingJsonld:
 
 
 class TestRenderDetailPage:
+    def test_reviewed_application_portal_link_is_rendered(self):
+        job = sample_job(manual_verified=True, application_portal_url='https://jobapply.in/IPA2026ALHW/')
+        page = render_detail_page(job, [])
+        assert 'Apply Online (officially linked portal)' in page
+        assert 'https://jobapply.in/IPA2026ALHW/' in page
+
     def test_contains_canonical_and_breadcrumb(self):
         job = sample_job()
         page = render_detail_page(job, [])
