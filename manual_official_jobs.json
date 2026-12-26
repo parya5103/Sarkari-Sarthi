@@ -7,7 +7,10 @@
       "department": "Ministry of Ports, Shipping & Waterways",
       "recruitment_board": "Indian Ports Association (IPA)",
       "category": "Engineering",
-      "location": "Andaman and Nicobar Islands and Lakshadweep Islands",
+      "location": {
+        "addressCountry": "IN",
+        "addressRegion": "Andaman and Nicobar Islands and Lakshadweep Islands"
+      },
       "vacancies": "28",
       "advertisement_no": "2026/ALHW/01",
       "qualification": "Junior Engineer (Civil): Diploma in Civil Engineering from a recognized institution. Junior Engineer (Mechanical): Diploma in Mechanical Engineering from a recognized institution. Higher qualifications in the same discipline (B.E./B.Tech. or M.E./M.Tech.) are also eligible, subject to the official notice.",
