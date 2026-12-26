@@ -64,6 +64,11 @@ def load_manual_official_jobs(path=DEFAULT_PATH):
         application_url = job.get("official_application_url")
         if application_url and not is_official_url(application_url):
             raise ValueError(prefix + " application URL must belong to a recognized official authority")
+        portal_url = job.get("application_portal_url")
+        if portal_url:
+            parsed_portal = urlparse(str(portal_url).strip())
+            if parsed_portal.scheme != "https" or not parsed_portal.netloc:
+                raise ValueError(prefix + " application portal URL must be HTTPS")
 
         job.setdefault("url", notification_url)
         job.setdefault("original_source_url", notification_url)
