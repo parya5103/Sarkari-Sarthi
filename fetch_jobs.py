@@ -33,6 +33,7 @@ from storage import (
 from scraper import JOB_PORTALS, fetch_page_content, scrape_generic_job_site, _scrape_single_portal, scrape_all_job_portals
 from job_schema import normalize_job, is_duplicate_job, advertisement_key, title_date_key, merge_job
 from official_sources import fetch_employment_news_jobs, SOURCE_NAME as OFFICIAL_SOURCE_NAME
+from manual_jobs import load_manual_official_jobs
 from detail_pages import write_detail_pages
 from source_metrics import SourceMetrics
 from parser import (
@@ -116,7 +117,19 @@ def main(dry_run=False):
     official_jobs = fetch_employment_news_jobs(metrics=metrics)
     all_scraped_jobs.extend(official_jobs)
 
-    metrics.note_pipeline_totals(raw_candidates=len(all_scraped_jobs))
+    # Curated official notices are kept in a separate reviewed file so
+    # they survive every automated refresh without being mistaken for
+    # scraped/secondary-source records.
+    manual_official_jobs = load_manual_official_jobs()
+    for source in sorted({job.get('source') for job in manual_official_jobs if job.get('source')}):
+        count = sum(1 for job in manual_official_jobs if job.get('source') == source)
+        metrics.record(source, status='ok', permission='manual-reviewed',
+                       discovered=count,
+                       notes='curated official notifications; reviewed in repository')
+    all_scraped_jobs.extend(manual_official_jobs)
+
+    metrics.note_pipeline_totals(raw_candidates=len(all_scraped_jobs),
+                                  manual_official_jobs=len(manual_official_jobs))
 
     if not all_scraped_jobs:
         logger.warning("⚠️ WARNING: No jobs were scraped from any portal!")
@@ -187,8 +200,9 @@ def main(dry_run=False):
             logger.warning(f"⛔ Dropping scraped job with unsafe ID: {job_candidate.get('id')!r}")
             rejected_unsafe += 1
             continue
-        if job_candidate.get('source') == OFFICIAL_SOURCE_NAME:
-            # Official listing rows are already complete records.
+        if job_candidate.get('source') == OFFICIAL_SOURCE_NAME or job_candidate.get('manual_verified') is True:
+            # Official listing rows and reviewed manual imports are already
+            # complete records. Do not send them through a secondary scraper.
             official_to_add.append(job_candidate)
         else:
             jobs_to_process.append(job_candidate)
