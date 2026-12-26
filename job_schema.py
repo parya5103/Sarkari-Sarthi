@@ -38,9 +38,15 @@ Rules from the project master plan:
 """
 
 from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 from urllib.parse import urlparse
 
 NOT_SPECIFIED_TEXT = 'Not specified in official notification'
+
+
+def india_today():
+    """Return today's date in India, independent of the GitHub runner timezone."""
+    return datetime.now(ZoneInfo('Asia/Kolkata')).date()
 
 DATE_FORMATS = ('%d-%m-%Y', '%d/%m/%Y', '%Y-%m-%d', '%d %b %Y', '%d %B %Y')
 
@@ -96,7 +102,7 @@ def compute_status(job, today=None):
     upcoming:  parsed application_start_date is strictly after today.
     active:    otherwise (including jobs with no parseable dates).
     """
-    today = today or date.today()
+    today = today or india_today()
     if str(job.get('status') or '').lower() == 'cancelled':
         return 'cancelled'
     dates = job.get('important_dates') or {}
