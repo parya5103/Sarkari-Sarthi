@@ -29,9 +29,9 @@ import logging
 import os
 import re
 from urllib.parse import urlparse
-from datetime import date, datetime
+from datetime import datetime
 
-from job_schema import parse_date
+from job_schema import parse_date, india_today
 from storage import is_valid_job_id
 
 logger = logging.getLogger(__name__)
@@ -84,7 +84,7 @@ def is_indexable_detail_job(job):
     last_date = parse_date(dates.get('last_date') or job.get('last_date'))
     valid_through = parse_date(job.get('valid_through') or job.get('validThrough'))
     published_date = parse_date(job.get('published_date') or job.get('datePosted'))
-    today = date.today()
+    today = india_today()
     if not published_date or published_date > today:
         return False
     if not last_date or last_date < today:
@@ -334,6 +334,12 @@ def render_detail_page(job, related):
     if job.get('official_application_url'):
         links.append('<a class="detail-link" href="' + _esc(job['official_application_url']) +
                      '" target="_blank" rel="noopener noreferrer">Official Application Page</a>')
+    portal_url = job.get('application_portal_url')
+    if job.get('manual_verified') is True and portal_url:
+        portal = urlparse(str(portal_url).strip())
+        if portal.scheme == 'https' and portal.netloc:
+            links.append('<a class="detail-link" href="' + _esc(portal_url) +
+                         '" target="_blank" rel="noopener noreferrer">Apply Online (officially linked portal)</a>')
     source_url = job.get('original_source_url') or job.get('url')
     if source_url:
         links.append('<a class="detail-link secondary" href="' + _esc(source_url) +
