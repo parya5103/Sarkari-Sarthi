@@ -10,11 +10,10 @@ Only official recruitment listings are automated here. Every adapter:
 
 Automated now:
 - Employment News (employmentnews.gov.in), the official Government of
-  India weekly. Its AllJobs listing publishes, per row: issued date,
-  organisation, post, method of appointment and last date. Both date
-  columns actually carry DD/MM/YYYY values (the issued-date header
-  says MM/DD/YYYY, but live rows like 31/08/2026 prove day-first).
-  Those five verified values become the job record.
+  India weekly. The current Home.aspx job-highlights table publishes
+  organisation, post, method of appointment and last date; the legacy
+  AllJobs five-column layout is also supported. Highlights rows do not
+  publish an issued date, so the adapter never infers one.
 
 NOT automated (deliberately): SSC, UPSC, IBPS, MPESB. UPSC requires
 JavaScript to render, and IBPS/MPESB/SSC sit behind anti-bot walls
@@ -35,7 +34,7 @@ from bs4 import BeautifulSoup
 
 logger = logging.getLogger(__name__)
 
-LISTING_URL = 'https://employmentnews.gov.in/newemp/AllJobs.aspx?k=All'
+LISTING_URL = 'https://employmentnews.gov.in/newemp/Home.aspx?job_highlight=1'
 SOURCE_NAME = 'employmentnews.gov.in'
 
 # Honest identity: this is an automated job portal, not a browser.
@@ -124,12 +123,12 @@ def _convert_date(raw, fmt):
 
 
 def parse_employment_news_html(html_bytes, now=None):
-    """Parse the Employment News AllJobs table into job records.
+    """Parse official Employment News rows in either supported table layout.
 
-    Defensive by design: works on any table whose rows carry
-    [issued date, organisation, post, method, last date] cells, so an
-    ASP.NET id/class change does not break it. Rows without a
-    parseable issued date are skipped (headers, footers, junk).
+    Older AllJobs rows use [issued date, organisation, post, method,
+    last date]. The current home-page highlights use [organisation,
+    post, method, last date]. Only values present in a row are stored;
+    the highlights layout has no publication date, so none is inferred.
     """
     now = now or datetime.now().isoformat()
     soup = BeautifulSoup(html_bytes, 'html.parser')
@@ -142,14 +141,18 @@ def parse_employment_news_html(html_bytes, now=None):
             continue
         texts = [cell.get_text(separator=' ', strip=True) for cell in cells]
         issued = _convert_issued_date(texts[0])
-        if not issued:
-            continue
-        org = texts[1]
-        post = texts[2]
-        method = texts[3]
+        if issued:
+            org, post, method = texts[1:4]
+            last = _convert_date(texts[4], '%d/%m/%Y') if len(texts) >= 5 else None
+        else:
+            org, post, method = texts[:3]
+            last = _convert_date(texts[3], '%d/%m/%Y')
+            # A highlights row is accepted only when its displayed
+            # deadline is parseable; header rows and incomplete rows drop out.
+            if not last:
+                continue
         if not org or not post:
             continue
-        last = _convert_date(texts[4], '%d/%m/%Y') if len(texts) >= 5 else None
 
         digest = hashlib.md5('|'.join([org, post, last or 'none']).encode('utf-8')).hexdigest()
         job_id = 'en_' + digest
@@ -163,18 +166,21 @@ def parse_employment_news_html(html_bytes, now=None):
         else:
             url = LISTING_URL + '#en-' + digest
 
-        important_dates = {'found_date': issued}
+        important_dates = {}
+        if issued:
+            important_dates['found_date'] = issued
         if last:
             important_dates['last_date'] = last
 
         description = 'Employment News (Government of India) listing: ' + post + ' at ' + org + '.'
         if method:
             description = description + ' Method of appointment: ' + method + '.'
-        description = description + ' Issued: ' + issued + '.'
+        if issued:
+            description = description + ' Issued: ' + issued + '.'
         if last:
             description = description + ' Last date: ' + last + '.'
 
-        jobs.append({
+        record = {
             'id': job_id,
             'title': post + ' - ' + org,
             'organization': org,
@@ -183,12 +189,14 @@ def parse_employment_news_html(html_bytes, now=None):
             'description': description,
             'pdf_link': None,
             'important_dates': important_dates,
-            'published_date': issued,
             'category': 'General',
             'skills': [],
             'scraped_at': now,
             'links': [LISTING_URL],
-        })
+        }
+        if issued:
+            record['published_date'] = issued
+        jobs.append(record)
 
     return jobs
 

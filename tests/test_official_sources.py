@@ -32,6 +32,27 @@ class TestEmploymentNewsParsing:
         # 2 identical rows collapse to 1, leaving 5 unique jobs.
         assert len(jobs) == 5
 
+    def test_parses_current_four_column_highlights_without_inventing_publication_date(self):
+        html = b"""
+        <table>
+          <tr><th>ORGANISATION</th><th>POST</th><th>METHOD OF APPOINTMENT</th><th>LAST DATE (DD/MM/YYYY)</th></tr>
+          <tr><td>SAINIK SCHOOL NAGROTA, MINISTRY OF DEFENCE</td><td>TGT (COMPUTER SCIENCE) &amp; OTHERS</td><td>Recruitment</td><td>21/11/2026</td></tr>
+          <tr><td>INSTITUTE OF HOTEL MANAGEMENT</td><td>LOWER DIVISION CLERK</td><td>Recruitment</td><td>30/11/2026</td></tr>
+          <tr><td>Old row without date</td><td>Unconfirmed Post</td><td>Recruitment</td><td></td></tr>
+        </table>
+        """
+        jobs = parse_employment_news_html(html, now='2026-12-26T00:00:00')
+        assert len(jobs) == 2
+        tgt = next(job for job in jobs if 'TGT' in job['title'])
+        assert tgt['organization'] == 'SAINIK SCHOOL NAGROTA, MINISTRY OF DEFENCE'
+        assert tgt['important_dates']['last_date'] == '21-11-2026'
+        assert 'found_date' not in tgt['important_dates']
+        assert 'published_date' not in tgt
+        assert 'Issued:' not in tgt['description']
+        assert 'Last date: 21-11-2026.' in tgt['description']
+        assert tgt['source'] == SOURCE_NAME
+        assert tgt['url'].startswith(LISTING_URL + '#en-')
+
     def test_record_shape_matches_job_schema(self):
         jobs = parse_employment_news_html(load_fixture_bytes())
         for job in jobs:
